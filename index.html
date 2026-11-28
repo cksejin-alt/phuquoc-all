@@ -243,8 +243,8 @@ tailwind.config = { theme: { extend: {
 <!-- 3D MODAL -->
 <div id="modal" class="fixed inset-0 z-50 hidden">
   <div data-close class="absolute inset-0 bg-ink/60 backdrop-blur-sm"></div>
-  <div class="absolute inset-x-0 bottom-0 md:inset-8 md:m-auto md:max-w-6xl md:max-h-[760px] bg-sand md:rounded-[2rem] rounded-t-[2rem] overflow-hidden grid md:grid-cols-[1.6fr_1fr] h-[92dvh] md:h-auto">
-    <div class="relative bg-sea-50 min-h-[46dvh]">
+  <div class="absolute inset-x-0 bottom-0 lg:inset-8 lg:m-auto lg:max-w-6xl lg:max-h-[760px] bg-sand lg:rounded-[2rem] rounded-t-[2rem] overflow-hidden grid grid-rows-[48%_1fr] lg:grid-rows-1 lg:grid-cols-[1.6fr_1fr] h-[92dvh] lg:h-auto">
+    <div class="relative bg-sea-50 min-w-0 min-h-0 overflow-hidden">
       <div id="viewer" class="absolute inset-0"></div>
       <div id="viewTip" class="tip"></div>
       <div class="absolute left-4 bottom-4 flex flex-wrap gap-2 text-xs">
@@ -253,7 +253,7 @@ tailwind.config = { theme: { extend: {
       </div>
       <button data-close class="absolute right-4 top-4 w-11 h-11 rounded-full bg-white grid place-items-center shadow" aria-label="닫기"><iconify-icon icon="solar:close-circle-linear" width="24"></iconify-icon></button>
     </div>
-    <div id="detail" class="p-6 md:p-8 overflow-y-auto"></div>
+    <div id="detail" class="p-6 md:p-8 overflow-y-auto min-h-0"></div>
   </div>
 </div>
 
