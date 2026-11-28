@@ -698,10 +698,10 @@ function kissBridge(sc,x,z){ const mat=M(0xf3ead9); [-1,1].forEach(s=>{ const cu
 
 function photoScene(sc,d){
   const P=PHOTOS[d.name]; V.r.setClearColor(0x0f1719); sc.fog=null; $('#photoLoading').classList.remove('hidden');
-  V.cam.position.set(0,0,24); V.ctl.target.set(0,0,0); V.ctl.minDistance=12; V.ctl.maxDistance=34; V.ctl.autoRotate=false; V.ctl.enablePan=false;
+  V.cam.position.set(0,0,28); V.ctl.target.set(0,0,0); V.ctl.minDistance=12; V.ctl.maxDistance=40; V.ctl.autoRotate=false; V.ctl.enablePan=false;
   V.ctl.minAzimuthAngle=-.65; V.ctl.maxAzimuthAngle=.65; V.ctl.minPolarAngle=1.15; V.ctl.maxPolarAngle=1.95;
   let touched=false; V.ctl.addEventListener('start',()=>touched=true);
-  anims.push(t=>{ if(touched) return; const a=Math.sin(t*.35)*.5, b=Math.sin(t*.27)*.12; const r=24; V.cam.position.set(Math.sin(a)*r, b*r*.6, Math.cos(a)*r); });
+  anims.push(t=>{ if(touched) return; const a=Math.sin(t*.35)*.32, b=Math.sin(t*.27)*.12; const r=28; V.cam.position.set(Math.sin(a)*r, b*r*.6, Math.cos(a)*r); });
   const loader=new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
   loader.load(P.u, tex=>{
     if(!V.sc) return; tex.colorSpace=THREE.SRGBColorSpace; tex.anisotropy=8;
