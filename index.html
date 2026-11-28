@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>푸쿠옥의 모든 것</title>
+<meta name="description" content="베트남 푸꾸옥 여행의 모든 것 — 맛집, 카페, 뷰 좋은 술집, 마사지, 가족 명소, 해양 레저, 숙소까지 3D로 미리 둘러보는 여행 가이드">
+<meta property="og:title" content="푸쿠옥의 모든 것">
+<meta property="og:description" content="맛집·카페·술집·마사지·가족 명소·레저·숙소를 한눈에, 클릭하면 3D로 미리보기">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  fontFamily: { sans: ['Pretendard','system-ui','sans-serif'], display: ['Outfit','Pretendard','sans-serif'] },
+  colors: { sand:'#faf5ec', shell:'#f3ead9', ink:'#1d2b2f', sea:{50:'#e8f6f4',100:'#cdeee9',300:'#7fd0c4',500:'#1f9a8a',600:'#178072',700:'#11665b'}, coral:'#f08a6c', sun:'#f6c453', leaf:'#6fbf73', lilac:'#b9a7e6' }
+}}}
+</script>
+<style>
+  :root{ --ink:#1d2b2f; }
+  html{ scroll-behavior:smooth; }
+  body{ background:#faf5ec; color:var(--ink); word-break:keep-all; }
+  .grain{ position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.05;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .mesh{ background:
+    radial-gradient(40% 50% at 85% 20%, #cdeee9 0%, transparent 70%),
+    radial-gradient(35% 40% at 10% 80%, #fde4c8 0%, transparent 70%),
+    radial-gradient(30% 30% at 60% 90%, #e4f3dc 0%, transparent 70%), #faf5ec; }
+  .reveal{ opacity:0; transform:translateY(2rem); transition:opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  @keyframes float{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .float{ animation:float 6s ease-in-out infinite; }
+  .btn{ transition:all .4s cubic-bezier(.16,1,.3,1); }
+  .btn:hover{ transform:scale(1.02); } .btn:active{ transform:scale(.98); }
+  .btn:hover .arr{ transform:translateX(4px); } .arr{ transition:transform .4s cubic-bezier(.16,1,.3,1); }
+  .chip[aria-pressed="true"]{ background:#1d2b2f; color:#faf5ec; border-color:#1d2b2f; }
+  .card{ transition:transform .5s cubic-bezier(.16,1,.3,1), box-shadow .5s; }
+  .card:hover{ transform:translateY(-4px); box-shadow:0 18px 40px -18px rgba(23,128,114,.35); }
+  .scroll-x{ scrollbar-width:none; } .scroll-x::-webkit-scrollbar{ display:none; }
+  #viewer canvas, #island canvas{ display:block; touch-action:none; }
+  .tip{ position:absolute; pointer-events:none; background:#1d2b2f; color:#fff; font-size:12px; padding:6px 10px; border-radius:10px; transform:translate(-50%,-130%); white-space:nowrap; opacity:0; transition:opacity .15s; }
+  .dash{ stroke-dasharray:4 5; }
+  .check:checked + span{ text-decoration:line-through; opacity:.5; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body class="font-sans antialiased">
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav class="fixed top-4 inset-x-0 z-40 px-4">
+  <div class="max-w-5xl mx-auto flex items-center justify-between gap-3 rounded-full bg-white/70 backdrop-blur-xl border border-white/60 shadow-[inset_0_1px_0_rgba(255,255,255,.6),0_10px_30px_-15px_rgba(29,43,47,.3)] pl-5 pr-2 py-2">
+    <a href="#top" class="flex items-center gap-2 font-bold"><span class="w-7 h-7 rounded-full bg-sea-500 text-white grid place-items-center"><iconify-icon icon="solar:sun-2-bold" width="16"></iconify-icon></span><span class="hidden sm:inline">푸쿠옥의 모든 것</span></a>
+    <div class="flex items-center gap-1 text-sm overflow-x-auto scroll-x">
+      <a href="#info" class="px-3 py-2 rounded-full hover:bg-sea-50 whitespace-nowrap">한눈에</a>
+      <a href="#explore" class="px-3 py-2 rounded-full hover:bg-sea-50 whitespace-nowrap">장소 찾기</a>
+      <a href="#stay" class="px-3 py-2 rounded-full hover:bg-sea-50 whitespace-nowrap">숙소 비교</a>
+      <a href="#plan" class="px-3 py-2 rounded-full hover:bg-sea-50 whitespace-nowrap">추천 일정</a>
+      <a href="#pack" class="px-3 py-2 rounded-full hover:bg-sea-50 whitespace-nowrap">준비물</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header id="top" class="mesh relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16 lg:pt-32 grid lg:grid-cols-[1.05fr_1fr] gap-10 items-center min-h-[100dvh]">
+    <div class="reveal">
+      <p class="inline-flex items-center gap-2 text-sm font-medium text-sea-700 bg-sea-50 border border-sea-100 rounded-full px-3 py-1.5"><iconify-icon icon="solar:map-point-wave-linear"></iconify-icon>Phú Quốc, Việt Nam · 2026 여행 가이드</p>
+      <h1 class="mt-5 text-5xl md:text-6xl lg:text-7xl font-extrabold tracking-tight leading-tight">푸쿠옥의<br><span class="text-sea-600">모든 것</span></h1>
+      <p class="mt-5 text-base md:text-lg text-ink/70 leading-relaxed max-w-[52ch]">현지 국수 한 그릇부터 일몰 보이는 루프탑, 아이와 갈 사파리, 제트스키, 빌라 객실 수까지. 궁금한 곳을 누르면 <b class="text-ink">3D로 대략적인 모습</b>을 돌려볼 수 있습니다.</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#explore" class="btn inline-flex items-center gap-2 bg-ink text-sand rounded-full px-8 py-4 text-lg font-semibold min-h-[48px]">장소 둘러보기 <iconify-icon class="arr" icon="solar:arrow-right-linear"></iconify-icon></a>
+        <a href="#stay" class="btn inline-flex items-center gap-2 bg-white border border-ink/10 rounded-full px-8 py-4 text-lg font-semibold min-h-[48px]">숙소 3D 비교</a>
+      </div>
+      <div class="mt-10 grid grid-cols-3 gap-3 max-w-md">
+        <div class="rounded-2xl bg-white/70 border border-white p-3"><p class="font-display text-2xl font-extrabold">5h 40m</p><p class="text-xs text-ink/60">인천 직항 비행</p></div>
+        <div class="rounded-2xl bg-white/70 border border-white p-3"><p class="font-display text-2xl font-extrabold">-2h</p><p class="text-xs text-ink/60">한국과 시차</p></div>
+        <div class="rounded-2xl bg-white/70 border border-white p-3"><p class="font-display text-2xl font-extrabold">11–4월</p><p class="text-xs text-ink/60">건기 베스트 시즌</p></div>
+      </div>
+    </div>
+    <div class="reveal relative">
+      <div class="relative rounded-[2rem] bg-gradient-to-b from-sea-100 to-sea-50 border border-white shadow-[inset_0_1px_0_rgba(255,255,255,.8),0_30px_60px_-30px_rgba(17,102,91,.45)] overflow-hidden aspect-[4/5] sm:aspect-square">
+        <div id="island" class="absolute inset-0"></div>
+        <div id="islandTip" class="tip"></div>
+        <div class="absolute left-4 top-4 rounded-full bg-white/80 backdrop-blur px-3 py-1.5 text-xs font-medium flex items-center gap-1.5"><iconify-icon icon="solar:hand-shake-linear"></iconify-icon>드래그해서 섬을 돌려보세요 · 핀을 누르면 그 지역만 보기</div>
+      </div>
+      <div class="float absolute -bottom-5 -left-3 sm:-left-6 rounded-2xl bg-white border border-ink/5 shadow-lg px-4 py-3 flex items-center gap-3">
+        <span class="w-10 h-10 rounded-xl bg-sun/30 grid place-items-center text-ink"><iconify-icon icon="solar:sun-fog-linear" width="22"></iconify-icon></span>
+        <div><p class="text-xs text-ink/60">연평균 기온</p><p class="font-bold">27–29℃</p></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- METRICS STRIP -->
+<section class="border-y border-ink/5 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex gap-8 overflow-x-auto scroll-x text-sm">
+    <div class="flex items-center gap-2 whitespace-nowrap"><iconify-icon class="text-sea-600" icon="solar:passport-linear" width="20"></iconify-icon>푸꾸옥 섬 무비자 체류 최대 30일 (규정 변동 확인)</div>
+    <div class="flex items-center gap-2 whitespace-nowrap"><iconify-icon class="text-sea-600" icon="solar:map-linear" width="20"></iconify-icon>섬 면적 약 589㎢ · 남북 약 50km</div>
+    <div class="flex items-center gap-2 whitespace-nowrap"><iconify-icon class="text-sea-600" icon="solar:bolt-linear" width="20"></iconify-icon>전압 220V · 대부분 한국 플러그 그대로</div>
+    <div class="flex items-center gap-2 whitespace-nowrap"><iconify-icon class="text-sea-600" icon="solar:smartphone-linear" width="20"></iconify-icon>이동은 그랩(Grab)·리조트 셔틀</div>
+    <div class="flex items-center gap-2 whitespace-nowrap"><iconify-icon class="text-sea-600" icon="solar:wallet-money-linear" width="20"></iconify-icon>화폐 베트남 동(VND)</div>
+  </div>
+</section>
+
+<!-- INFOGRAPHICS -->
+<section id="info" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+  <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+    <div><p class="text-sea-600 font-semibold text-sm">INFOGRAPHIC</p><h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug mt-1">떠나기 전, 그림으로 보는 푸꾸옥</h2></div>
+    <p class="text-ink/60 max-w-[44ch]">날씨, 돈, 거리, 먹거리를 한 장씩 정리했습니다. 수치는 평균·예시이니 여행 직전 한 번 더 확인하세요.</p>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-6 gap-5">
+    <!-- weather -->
+    <div class="reveal lg:col-span-4 rounded-[1.75rem] bg-white border border-ink/5 p-6">
+      <div class="flex items-center justify-between"><h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-sea-600" icon="solar:cloud-rain-linear" width="22"></iconify-icon>월별 강수량과 여행 적기</h3>
+        <div class="flex gap-3 text-xs"><span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-sun inline-block"></i>건기</span><span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-sea-300 inline-block"></i>우기</span></div></div>
+      <svg id="weather" viewBox="0 0 620 240" class="w-full mt-4"></svg>
+      <p class="text-sm text-ink/60 mt-2">11~4월은 바다가 잔잔하고 맑은 날이 많습니다. 5~10월은 소나기가 잦지만 숙소값이 내려가고, 동쪽 해변(사오·켐)은 비교적 잔잔합니다.</p>
+    </div>
+    <!-- converter -->
+    <div class="reveal lg:col-span-2 rounded-[1.75rem] bg-ink text-sand p-6 flex flex-col">
+      <h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-sun" icon="solar:dollar-minimalistic-linear" width="22"></iconify-icon>원 ↔ 동 계산기</h3>
+      <label class="mt-5 text-xs text-sand/60">한국 돈 (원)</label>
+      <input id="krw" type="number" value="10000" class="mt-1 w-full rounded-xl bg-white/10 border border-white/15 px-4 py-3 text-2xl font-display font-bold outline-none focus:border-sun">
+      <p class="mt-4 text-xs text-sand/60">베트남 동 (VND)</p>
+      <p id="vnd" class="font-display text-3xl font-extrabold text-sun">180,000</p>
+      <div class="mt-auto pt-5 text-xs text-sand/60 flex items-center gap-2">환율 1원 = <input id="rate" type="number" step="0.1" value="18" class="w-16 rounded-lg bg-white/10 border border-white/15 px-2 py-1 text-sand"> 동 (직접 수정)</div>
+      <p class="text-xs text-sand/50 mt-2">팁: 0을 세 개 빼고 18로 나누면 대략 천원 단위가 됩니다.</p>
+    </div>
+    <!-- budget -->
+    <div class="reveal lg:col-span-2 rounded-[1.75rem] bg-white border border-ink/5 p-6">
+      <h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-sea-600" icon="solar:wallet-money-linear" width="22"></iconify-icon>3박 5일 1인 예산 예시</h3>
+      <div class="flex items-center gap-5 mt-4"><svg id="donut" viewBox="0 0 120 120" class="w-36 h-36 shrink-0"></svg><ul id="budgetLegend" class="text-sm space-y-1.5"></ul></div>
+      <p class="text-xs text-ink/50 mt-3">4성급 숙소 2인 1실 기준 · 성수기엔 항공·숙소가 크게 오릅니다.</p>
+    </div>
+    <!-- distance -->
+    <div class="reveal lg:col-span-4 rounded-[1.75rem] bg-sea-50 border border-sea-100 p-6">
+      <h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-sea-600" icon="solar:routing-2-linear" width="22"></iconify-icon>공항에서 차로 얼마나?</h3>
+      <div id="dist" class="mt-5 space-y-3"></div>
+      <p class="text-xs text-ink/50 mt-4">그랩 기준 대략 시간 · 공항은 섬 서쪽 가운데(즈엉또)에 있어 어디든 1시간 안쪽입니다.</p>
+    </div>
+    <!-- foods -->
+    <div class="reveal lg:col-span-6 rounded-[1.75rem] bg-white border border-ink/5 p-6">
+      <h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-coral" icon="solar:chef-hat-linear" width="22"></iconify-icon>꼭 먹어봐야 할 푸꾸옥 7가지</h3>
+      <div id="foods" class="mt-5 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPLORER -->
+<section id="explore" class="bg-shell/60 border-y border-ink/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="reveal grid lg:grid-cols-[1fr_auto] gap-6 items-end">
+      <div><p class="text-sea-600 font-semibold text-sm">FIND EVERYTHING</p><h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug mt-1">먹고, 마시고, 놀고, 쉬는 곳 전부</h2>
+        <p class="text-ink/60 mt-2">카드의 <b class="text-ink">3D로 보기</b>를 누르면 그 장소를 대략 재현한 입체 모형이 열립니다. 실제 모습과 배치는 다를 수 있습니다.</p></div>
+      <label class="relative block w-full lg:w-80"><iconify-icon class="absolute left-4 top-1/2 -translate-y-1/2 text-ink/40" icon="solar:magnifer-linear" width="20"></iconify-icon>
+        <input id="q" type="search" placeholder="예: 일몰, 게, 키즈, 제트스키" class="w-full rounded-full bg-white border border-ink/10 pl-11 pr-4 py-3.5 outline-none focus:border-sea-500"></label>
+    </div>
+    <div id="cats" class="mt-8 flex gap-2 overflow-x-auto scroll-x pb-1"></div>
+    <div class="mt-3 flex items-center gap-2 overflow-x-auto scroll-x pb-1"><span class="text-xs text-ink/50 whitespace-nowrap mr-1">지역</span><div id="regions" class="flex gap-2"></div></div>
+    <p id="count" class="mt-6 text-sm text-ink/60"></p>
+    <div id="grid" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </div>
+</section>
+
+<!-- STAY COMPARE -->
+<section id="stay" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+  <div class="reveal grid lg:grid-cols-[.8fr_1.2fr] gap-10">
+    <div class="lg:sticky lg:top-28 self-start">
+      <p class="text-sea-600 font-semibold text-sm">WHERE TO STAY</p>
+      <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug mt-1">어디에 묵을까?<br>지역부터 고르세요</h2>
+      <div class="mt-6 space-y-3 text-sm">
+        <div class="rounded-2xl bg-white border border-ink/5 p-4"><b>롱비치(바이쯔엉)</b> — 공항 가깝고 식당·술집 많음. 서쪽이라 매일 일몰. 첫 방문 추천.</div>
+        <div class="rounded-2xl bg-white border border-ink/5 p-4"><b>북부(바이자이)</b> — 빈원더스·사파리·그랜드월드 바로 옆. 아이 동반 가족에게 최적.</div>
+        <div class="rounded-2xl bg-white border border-ink/5 p-4"><b>남부(안터이·켐)</b> — 혼텀 케이블카·선셋타운·사오비치. 조용한 럭셔리 빌라.</div>
+        <div class="rounded-2xl bg-white border border-ink/5 p-4"><b>즈엉동 시내</b> — 야시장·로컬 맛집 도보권. 가성비 호텔이 많습니다.</div>
+      </div>
+      <p class="text-xs text-ink/50 mt-4">객실 수는 공개 자료 기준 대략치입니다. 예약 전 공식 사이트에서 확인하세요.</p>
+    </div>
+    <div class="rounded-[1.75rem] bg-white border border-ink/5 overflow-hidden">
+      <div class="overflow-x-auto"><table class="w-full text-sm min-w-[640px]">
+        <thead class="bg-sea-50 text-left text-ink/70"><tr><th class="p-4">숙소</th><th class="p-4">지역</th><th class="p-4">객실 수(약)</th><th class="p-4">방 구성</th><th class="p-4">가족</th><th class="p-4"></th></tr></thead>
+        <tbody id="stayRows"></tbody></table></div>
+      <div class="p-5 border-t border-ink/5"><h4 class="font-semibold text-sm mb-3">객실 규모 한눈에</h4><div id="roomBars" class="space-y-2"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ITINERARY -->
+<section id="plan" class="bg-ink text-sand">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+    <div class="reveal flex flex-col md:flex-row justify-between gap-6 md:items-end">
+      <div><p class="text-sun font-semibold text-sm">ITINERARY</p><h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug mt-1">가족과 3박 5일, 이렇게 돌면 편합니다</h2></div>
+      <div id="planTabs" class="flex gap-2"></div>
+    </div>
+    <ol id="timeline" class="mt-12 grid md:grid-cols-5 gap-4"></ol>
+  </div>
+</section>
+
+<!-- PACKING -->
+<section id="pack" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 grid lg:grid-cols-2 gap-10 items-start">
+  <div class="reveal">
+    <p class="text-sea-600 font-semibold text-sm">CHECKLIST</p>
+    <h2 class="text-3xl md:text-4xl font-bold tracking-tight leading-snug mt-1">챙길 것, 눌러서 지워가며</h2>
+    <p class="text-ink/60 mt-3">체크한 항목은 이 기기에 기억됩니다.</p>
+    <div id="packList" class="mt-6 grid sm:grid-cols-2 gap-2"></div>
+  </div>
+  <div class="reveal rounded-[1.75rem] bg-white border border-ink/5 p-6">
+    <h3 class="font-bold flex items-center gap-2"><iconify-icon class="text-coral" icon="solar:shield-warning-linear" width="22"></iconify-icon>알아두면 덜 당황하는 것들</h3>
+    <ul class="mt-4 space-y-3 text-sm text-ink/80">
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>해양 레저는 출발 전 가격·시간·구명조끼를 확인하고, 사진을 찍어두세요. 제트스키는 기존 흠집을 미리 촬영해두면 분쟁을 막습니다.</li>
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>마사지 팁은 보통 60분 5만~10만동 정도. 가격표에 팁 포함 여부를 먼저 물어보세요.</li>
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>해산물 식당은 '무게(kg)당 가격'이 많습니다. 주문 전에 저울 무게를 같이 보세요.</li>
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>느억맘(생선 액젓)은 기내 반입이 제한될 수 있습니다. 포장 상태와 항공사 규정을 확인하세요.</li>
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>우기(5~10월) 남부 섬 투어는 파도 때문에 취소될 수 있어 일정에 여유를 두세요.</li>
+      <li class="flex gap-3"><iconify-icon class="text-sea-600 mt-0.5 shrink-0" icon="solar:check-circle-linear" width="18"></iconify-icon>여행자 보험은 해양 레저 사고·휴대품 보장 범위를 꼭 확인하고 가입하세요.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+  <div class="reveal relative rounded-[2rem] overflow-hidden bg-sea-600 text-white px-8 py-14 md:px-14">
+    <svg class="absolute right-0 bottom-0 w-[60%] opacity-20" viewBox="0 0 400 120"><path d="M0 80 Q50 50 100 80 T200 80 T300 80 T400 80 V120 H0Z" fill="#fff"/><path d="M0 95 Q50 70 100 95 T200 95 T300 95 T400 95 V120 H0Z" fill="#fff"/></svg>
+    <h2 class="relative text-3xl md:text-5xl font-bold tracking-tight leading-tight max-w-[18ch]">이 페이지 하나로<br>푸꾸옥 일정 끝.</h2>
+    <p class="relative mt-4 text-white/80 max-w-[48ch]">링크를 가족·친구에게 보내서 가고 싶은 곳을 같이 고르세요.</p>
+    <button id="share" class="btn relative mt-8 inline-flex items-center gap-2 bg-white text-ink rounded-full px-8 py-4 text-lg font-semibold min-h-[48px]"><iconify-icon icon="solar:share-linear"></iconify-icon><span>링크 복사하기</span></button>
+  </div>
+</section>
+
+<footer class="border-t border-ink/5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 text-sm text-ink/50 flex flex-col md:flex-row justify-between gap-4">
+    <p><b class="text-ink">푸쿠옥의 모든 것</b> · 2026년 11월 정리</p>
+    <p class="max-w-[60ch]">장소·가격·객실 수는 일반 공개 정보를 바탕으로 정리한 참고용이며 바뀔 수 있습니다. 3D 모형은 이해를 돕기 위한 단순 재현으로 실제 건물과 다릅니다. 방문 전 구글 지도와 공식 사이트에서 확인하세요.</p>
+  </div>
+</footer>
+
+<!-- 3D MODAL -->
+<div id="modal" class="fixed inset-0 z-50 hidden">
+  <div data-close class="absolute inset-0 bg-ink/60 backdrop-blur-sm"></div>
+  <div class="absolute inset-x-0 bottom-0 md:inset-8 md:m-auto md:max-w-6xl md:max-h-[760px] bg-sand md:rounded-[2rem] rounded-t-[2rem] overflow-hidden grid md:grid-cols-[1.6fr_1fr] h-[92dvh] md:h-auto">
+    <div class="relative bg-sea-50 min-h-[46dvh]">
+      <div id="viewer" class="absolute inset-0"></div>
+      <div id="viewTip" class="tip"></div>
+      <div class="absolute left-4 bottom-4 flex flex-wrap gap-2 text-xs">
+        <span class="rounded-full bg-white/85 px-3 py-1.5">드래그 회전 · 휠/핀치 확대</span>
+        <span id="hoverHint" class="rounded-full bg-white/85 px-3 py-1.5 hidden">객실에 마우스를 올려보세요</span>
+      </div>
+      <button data-close class="absolute right-4 top-4 w-11 h-11 rounded-full bg-white grid place-items-center shadow" aria-label="닫기"><iconify-icon icon="solar:close-circle-linear" width="24"></iconify-icon></button>
+    </div>
+    <div id="detail" class="p-6 md:p-8 overflow-y-auto"></div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ---------------- DATA ---------------- */
+const REGIONS = {
+  north:{ name:'북부 바이자이', pos:[-6,19] },
+  ongla:{ name:'옹랑·북서해변', pos:[-8.5,10] },
+  duongdong:{ name:'즈엉동 시내', pos:[-6.5,3] },
+  longbeach:{ name:'롱비치', pos:[-4.5,-6] },
+  hamninh:{ name:'함닌 동부', pos:[7.5,4] },
+  saokhem:{ name:'사오·켐 해변', pos:[4,-15] },
+  south:{ name:'남부 안터이', pos:[-1,-21] },
+  honthom:{ name:'혼텀 섬', pos:[3,-29] },
+};
+const CATS = [
+  { id:'all', name:'전체', icon:'solar:widget-4-linear' },
+  { id:'food', name:'먹거리·맛집', icon:'solar:chef-hat-linear' },
+  { id:'cafe', name:'카페', icon:'solar:cup-hot-linear' },
+  { id:'bar', name:'뷰 좋은·맛있는 술집', icon:'solar:wineglass-triangle-linear' },
+  { id:'spa', name:'마사지·스파', icon:'solar:hand-heart-linear' },
+  { id:'family', name:'가족 명소', icon:'solar:users-group-rounded-linear' },
+  { id:'leisure', name:'해양 레저', icon:'solar:swimming-linear' },
+  { id:'stay', name:'숙소', icon:'solar:buildings-2-linear' },
+];
+const P = n => '₫'.repeat(n);
+const D = [
+  // FOOD
+  {cat:'food',name:'분꾸어이 끼엔쓰엉',vn:'Bún Quậy Kiến Xây',region:'duongdong',price:1,tags:['로컬','국수','아침'],desc:'새우·생선 어묵을 즉석에서 떠 넣는 푸꾸옥식 쌀국수. 소스는 셀프 바에서 직접 섞어 만듭니다.',tip:'점심 전후 줄이 깁니다. 라임·설탕·고추를 조금씩 섞어 맛을 맞추세요.',scene:{t:'shop',v:'food'}},
+  {cat:'food',name:'씬짜오 시푸드',vn:'Xin Chào Restaurant',region:'duongdong',price:2,tags:['해산물','바다뷰','단체'],desc:'바다 위 데크에 앉아 수조에서 고른 해산물을 원하는 방식으로 요리해 주는 대형 식당.',tip:'kg당 가격을 확인하고 갈릭버터 새우·게 커리를 추천합니다.',scene:{t:'shop',v:'seafood'}},
+  {cat:'food',name:'라커이',vn:'Ra Khơi Restaurant',region:'duongdong',price:2,tags:['해산물','현지식','가족'],desc:'깔끔한 현지식 해산물과 청어회무침(고이까쯔엉)을 맛보기 좋은 곳.',tip:'성게구이와 모닝글로리 볶음을 곁들이면 한 상이 완성됩니다.',scene:{t:'shop',v:'seafood'}},
+  {cat:'food',name:'크랩하우스',vn:'Crab House Phu Quoc',region:'duongdong',price:2,tags:['게요리','가족','에어컨'],desc:'꽃게·머드크랩을 소스별로 고르는 게 요리 전문점. 아이들과 먹기 편한 실내석.',tip:'칠리크랩은 맵기를 조절해달라고 하면 됩니다.',scene:{t:'shop',v:'food'}},
+  {cat:'food',name:'즈엉동 야시장',vn:'Chợ đêm Phú Quốc Dinh Cậu',region:'duongdong',price:1,tags:['야시장','길거리','해산물'],desc:'해산물 꼬치, 롤아이스크림, 반짱누엉(라이스페이퍼 피자)까지 저녁마다 열리는 먹자골목.',tip:'해질녘 딘꺼우 사원에서 일몰을 보고 바로 넘어가면 동선이 좋습니다.',scene:{t:'market'}},
+  {cat:'food',name:'함닌 어촌 수상식당',vn:'Làng chài Hàm Ninh',region:'hamninh',price:2,tags:['꽃게','어촌','현지'],desc:'바다로 길게 뻗은 부두 끝 수상식당에서 쪄낸 꽃게(게)를 먹는 어촌 마을.',tip:'오후 늦게 가면 동쪽 바다 위로 노을빛이 번지는 풍경을 볼 수 있습니다.',scene:{t:'pier'}},
+  {cat:'food',name:'피자포피스 푸꾸옥',vn:"Pizza 4P's Phu Quoc",region:'duongdong',price:2,tags:['피자','아이','에어컨'],desc:'직접 만든 부라타 치즈 피자로 유명한 베트남 피자 체인. 입맛 까다로운 아이도 잘 먹습니다.',tip:'저녁엔 예약하고 가세요.',scene:{t:'shop',v:'cafe'}},
+  {cat:'food',name:'그랜드월드 야간 먹거리',vn:'Grand World Phu Quoc food street',region:'north',price:1,tags:['야경','길거리','가족'],desc:'운하 옆 노점과 식당이 밤늦게까지 문을 여는 북부 관광 단지의 먹거리 거리.',tip:'곤돌라를 탄 뒤 운하 따라 걸으며 간식을 먹기 좋습니다.',scene:{t:'market'}},
+  {cat:'food',name:'반깐 게 국수 골목',vn:'Bánh canh ghẹ Phú Quốc',region:'duongdong',price:1,tags:['로컬','국수','게'],desc:'꽃게 살이 듬뿍 들어간 쫀득한 굵은 면 국수. 시내 로컬 식당 곳곳에서 팝니다.',tip:'구글 지도에서 "bánh canh ghẹ"로 찾아보세요.',scene:{t:'shop',v:'food'}},
+  // CAFE
+  {cat:'cafe',name:'쭈온쭈온 비스트로 & 스카이바',vn:'Chuồn Chuồn Bistro & Sky Bar',region:'duongdong',price:2,tags:['전망','일몰','브런치'],desc:'언덕 위에서 즈엉동 시내와 바다를 내려다보는 전망 카페 겸 바. 낮엔 커피, 해질녘엔 칵테일.',tip:'일몰 30분 전에 가야 창가 자리를 잡을 수 있습니다.',scene:{t:'hill'}},
+  {cat:'cafe',name:'디 엠버시 카페',vn:'The Embassy Phu Quoc',region:'duongdong',price:2,tags:['브런치','디저트','에어컨'],desc:'시내 중심의 브런치 카페. 에그베네딕트와 코코넛 커피가 인기입니다.',tip:'더운 한낮 쉬어가기 좋습니다.',scene:{t:'shop',v:'cafe'}},
+  {cat:'cafe',name:'선셋타운 지중해 카페 거리',vn:'Sunset Town Phu Quoc cafe',region:'south',price:2,tags:['포토존','일몰','키스브릿지'],desc:'파스텔톤 지중해풍 건물 사이 카페들. 키스브릿지와 바다가 보이는 테라스가 많습니다.',tip:'오후 4시쯤 가서 커피 → 키스브릿지 일몰 → 키스오브더시 쇼 순서가 좋아요.',scene:{t:'town'}},
+  {cat:'cafe',name:'후추 농장 카페',vn:'Phu Quoc pepper farm',region:'duongdong',price:1,tags:['체험','후추','시골'],desc:'초록 후추 덩굴 사이에서 후추 커피·후추 아이스크림을 맛보는 농장 카페.',tip:'통후추는 진공 포장 제품으로 사면 선물용으로 좋습니다.',scene:{t:'farm'}},
+  {cat:'cafe',name:'코코넛 커피 체인',vn:'Cộng Cà Phê Phú Quốc',region:'north',price:1,tags:['코코넛커피','체인','간편'],desc:'베트남 대표 코코넛 스무디 커피. 콩카페·하이랜드 같은 체인이 주요 관광지에 있습니다.',tip:'연유가 들어가 달아요. "ít ngọt(덜 달게)"라고 말해보세요.',scene:{t:'shop',v:'cafe'}},
+  // BAR
+  {cat:'bar',name:'선셋 사나토 비치클럽',vn:'Sunset Sanato Beach Club',region:'longbeach',price:2,tags:['일몰','조형물','포토존'],desc:'바다 위 거대한 조형물 사이로 해가 지는 비치클럽. 푸꾸옥 일몰 사진의 대표 장소.',tip:'입장료에 음료 쿠폰이 포함되는 경우가 많습니다. 해지기 1시간 전 도착 추천.',scene:{t:'beachbar',v:'sanato'}},
+  {cat:'bar',name:'잉크 360 스카이바',vn:'INK 360 InterContinental Phu Quoc',region:'longbeach',price:3,tags:['루프탑','360도뷰','칵테일'],desc:'인터컨티넨탈 롱비치 최상층의 360도 루프탑 바. 롱비치 해안선 전체가 내려다보입니다.',tip:'드레스코드(슬리퍼 지양)를 확인하세요.',scene:{t:'rooftop'}},
+  {cat:'bar',name:'로리스 비치바',vn:"Rory's Beach Bar",region:'longbeach',price:1,tags:['불쇼','저렴','해변'],desc:'모래 위 빈백에 앉아 맥주 한 병. 밤엔 불쇼와 음악으로 북적이는 해변 바.',tip:'모래사장이라 슬리퍼가 편합니다.',scene:{t:'beachbar'}},
+  {cat:'bar',name:'옥센 비치바',vn:'Ocsen Beach Bar & Club',region:'longbeach',price:2,tags:['해변','음악','칵테일'],desc:'롱비치의 여유로운 비치바. 해먹·빈백과 함께 해변 일몰을 보며 칵테일을 즐깁니다.',tip:'주말 밤엔 라이브 음악이 있는 날이 많습니다.',scene:{t:'beachbar'}},
+  {cat:'bar',name:'망고베이 선셋바',vn:'Mango Bay Resort bar',region:'ongla',price:2,tags:['조용함','일몰','에코'],desc:'에코 리조트 안 해변 바. 사람이 적고 조용히 해지는 걸 보기 좋습니다.',tip:'비투숙객도 이용 가능한지 미리 문의하세요.',scene:{t:'beachbar'}},
+  {cat:'bar',name:'즈엉동 시푸드 비어 거리',vn:'Duong Dong bia hoi seafood',region:'duongdong',price:1,tags:['맥주','안주','로컬'],desc:'생맥주(비아허이)와 조개·새우구이를 저렴하게 먹는 로컬 술집 골목.',tip:'얼음 넣은 맥주가 기본입니다. 현지식으로 즐겨보세요.',scene:{t:'market'}},
+  // SPA
+  {cat:'spa',name:'퓨전 리조트 올스파 인클루시브',vn:'Fusion Resort Phu Quoc spa',region:'ongla',price:3,tags:['스파포함','빌라','커플'],desc:'숙박에 매일 스파 트리트먼트가 포함되는 콘셉트로 유명한 빌라 리조트.',tip:'체크인 때 스파 시간을 미리 예약해야 원하는 시간대를 잡습니다.',scene:{t:'spa'}},
+  {cat:'spa',name:'JW 메리어트 스파 바이 JW',vn:'Spa by JW Phu Quoc',region:'saokhem',price:3,tags:['럭셔리','커플룸','남부'],desc:'옛 대학 콘셉트 리조트 안의 고급 스파. 커플 트리트먼트룸과 하맘이 있습니다.',tip:'투숙객 할인 시간대를 확인하세요.',scene:{t:'spa'}},
+  {cat:'spa',name:'즈엉동 시내 로컬 마사지숍',vn:'massage Duong Dong',region:'duongdong',price:1,tags:['가성비','발마사지','저녁'],desc:'60분 전신·발 마사지를 저렴하게 받을 수 있는 숍이 시내에 모여 있습니다.',tip:'60분 25만~45만동 선이 일반적. 강도는 "nhẹ(약하게)/mạnh(세게)".',scene:{t:'spa',v:'local'}},
+  {cat:'spa',name:'롱비치 해변 마사지',vn:'Long Beach massage Phu Quoc',region:'longbeach',price:1,tags:['해변','파도소리','간단'],desc:'해변 오두막에서 파도 소리 들으며 받는 오일·발 마사지.',tip:'선크림을 닦고 받으면 오일이 잘 스며듭니다.',scene:{t:'spa',v:'local'}},
+  {cat:'spa',name:'그랜드월드 마사지 거리',vn:'Grand World massage',region:'north',price:2,tags:['야간','가족','북부'],desc:'북부 그랜드월드 단지 안 마사지숍. 사파리·빈원더스 하루 뒤 피로 풀기에 좋습니다.',tip:'아이 동반이면 키즈 발마사지가 되는지 물어보세요.',scene:{t:'spa',v:'local'}},
+  // FAMILY
+  {cat:'family',name:'빈원더스 푸꾸옥',vn:'VinWonders Phu Quoc',region:'north',price:3,tags:['테마파크','워터파크','키즈'],desc:'놀이기구, 아쿠아리움, 워터파크를 한 번에. 아이 동반 가족 여행의 핵심 코스.',tip:'사파리와 묶은 콤보 티켓이 저렴합니다. 저녁 분수 쇼까지 보고 나오세요.',scene:{t:'park'}},
+  {cat:'family',name:'빈펄 사파리',vn:'Vinpearl Safari Phu Quoc',region:'north',price:3,tags:['동물','버스투어','키즈'],desc:'버스를 타고 초원에 풀어놓은 기린·코뿔소·사자 사이를 지나가는 대형 사파리.',tip:'오전 일찍 가야 동물이 활발하고 덜 덥습니다.',scene:{t:'safari'}},
+  {cat:'family',name:'그랜드월드',vn:'Grand World Phu Quoc',region:'north',price:2,tags:['베네치아','곤돌라','야경'],desc:'베네치아풍 운하 위 곤돌라, 대나무 전설 공연, 밤마다 빛나는 거리. 입장은 무료.',tip:'해가 진 뒤 조명이 켜질 때가 가장 예쁩니다.',scene:{t:'canal'}},
+  {cat:'family',name:'혼텀 케이블카',vn:'Sun World Hon Thom cable car',region:'south',price:3,tags:['케이블카','바다전망','섬'],desc:'안터이에서 혼텀 섬까지 바다 위를 약 7.9km 건너는 세계 최장급 해상 케이블카.',tip:'편도 약 15분. 왼쪽 창으로 군도와 어선 마을이 보입니다.',scene:{t:'cable'}},
+  {cat:'family',name:'아쿠아토피아 워터파크',vn:'Aquatopia Water Park Hon Thom',region:'honthom',price:3,tags:['워터파크','슬라이드','키즈'],desc:'혼텀 섬 위 대형 워터파크. 케이블카 티켓과 묶어 하루 코스로 다녀옵니다.',tip:'래쉬가드·아쿠아슈즈 필수. 그늘 자리 먼저 잡기.',scene:{t:'waterpark'}},
+  {cat:'family',name:'선셋타운 키스브릿지',vn:'Kiss Bridge Sunset Town',region:'south',price:1,tags:['포토존','일몰','쇼'],desc:'두 다리 끝이 맞닿을 듯 말 듯한 바다 위 다리. 밤엔 불꽃·멀티미디어 쇼가 열립니다.',tip:'쇼 일정은 날마다 달라 현장 확인이 필요합니다.',scene:{t:'bridge'}},
+  {cat:'family',name:'사오비치',vn:'Bãi Sao',region:'saokhem',price:1,tags:['흰모래','얕은바다','수영'],desc:'밀가루처럼 고운 흰 모래와 얕고 맑은 바다. 아이들 물놀이에 가장 무난한 해변.',tip:'해변 식당 선베드를 이용하면 샤워도 할 수 있습니다.',scene:{t:'beach'}},
+  {cat:'family',name:'불가사리 해변',vn:'Rạch Vẹm starfish beach',region:'north',price:1,tags:['불가사리','자연','얕은물'],desc:'얕은 바다에 불가사리가 사는 북부 해변. 보기만 하고 물 밖으로 꺼내지 마세요.',tip:'건기 오전에 물이 맑습니다.',scene:{t:'beach',v:'starfish'}},
+  {cat:'family',name:'호국사',vn:'Chùa Hộ Quốc',region:'saokhem',price:1,tags:['사원','바다전망','산책'],desc:'산을 등지고 바다를 바라보는 동남부의 큰 불교 사원. 계단 위에서 보는 바다가 시원합니다.',tip:'어깨·무릎을 가리는 옷을 챙기세요.',scene:{t:'temple'}},
+  {cat:'family',name:'딘꺼우 사원',vn:'Dinh Cậu',region:'duongdong',price:1,tags:['일몰','바위','무료'],desc:'즈엉동 강 하구 바위 위 작은 사당. 시내에서 일몰 보기 가장 가까운 곳.',tip:'바로 옆이 야시장입니다.',scene:{t:'temple',v:'rock'}},
+  {cat:'family',name:'수오이짠 폭포',vn:'Suối Tranh',region:'hamninh',price:1,tags:['숲','폭포','트레킹'],desc:'숲길을 따라 올라가는 작은 계곡 폭포. 우기에 물이 많아 시원합니다.',tip:'건기엔 물이 적을 수 있어요. 미끄럼 주의.',scene:{t:'nature'}},
+  {cat:'family',name:'푸꾸옥 감옥 역사관',vn:'Nhà tù Phú Quốc',region:'south',price:1,tags:['역사','실내','교육'],desc:'전쟁 당시 포로수용소를 재현한 역사 유적. 일부 전시는 어린이에게 무서울 수 있습니다.',tip:'초등 고학년 이상에게 추천.',scene:{t:'shop',v:'museum'}},
+  // LEISURE
+  {cat:'leisure',name:'남부 4섬 호핑 스노클링',vn:'An Thoi 4 islands snorkeling',region:'south',price:2,tags:['스노클링','보트','섬'],desc:'혼목따이·혼감지·혼머이룻 등 안터이 군도를 보트로 돌며 산호 사이를 헤엄칩니다.',tip:'건기(11~4월)에 시야가 좋습니다. 멀미약을 챙기세요.',scene:{t:'islands'}},
+  {cat:'leisure',name:'제트스키',vn:'jet ski Phu Quoc',region:'saokhem',price:2,tags:['제트스키','스릴','해변'],desc:'사오비치·롱비치 해변 업체에서 바로 탈 수 있습니다. 강사 동승도 가능.',tip:'15~30분 단위 요금. 출발 전 흠집 사진을 찍어두세요.',scene:{t:'beach',v:'jetski'}},
+  {cat:'leisure',name:'패러세일링',vn:'parasailing Phu Quoc',region:'longbeach',price:2,tags:['하늘','바다','사진'],desc:'보트에 매단 낙하산으로 바다 위 하늘을 납니다. 롱비치 해변이 한눈에.',tip:'바람 센 날은 운영하지 않습니다.',scene:{t:'beach',v:'parasail'}},
+  {cat:'leisure',name:'바나나보트·플라이보드',vn:'banana boat flyboard Phu Quoc',region:'longbeach',price:2,tags:['단체','물놀이','가족'],desc:'가족·친구 여럿이 같이 타기 좋은 바나나보트와 물 분사로 떠오르는 플라이보드.',tip:'구명조끼 착용 확인은 필수입니다.',scene:{t:'beach',v:'jetski'}},
+  {cat:'leisure',name:'워터스키·웨이크보드',vn:'water ski wakeboard Phu Quoc',region:'longbeach',price:3,tags:['워터스키','강습','리조트'],desc:'일부 리조트 워터스포츠 센터와 전문 업체에서 강습과 함께 체험할 수 있습니다.',tip:'운영 업체가 많지 않아 하루 전 예약이 안전합니다.',scene:{t:'beach',v:'ski'}},
+  {cat:'leisure',name:'스쿠버다이빙 체험',vn:'scuba diving An Thoi',region:'south',price:3,tags:['다이빙','체험','자격증'],desc:'자격증 없이도 강사와 함께 얕은 바다에 들어가는 체험 다이빙.',tip:'다이빙 후 24시간은 비행을 피하세요.',scene:{t:'islands'}},
+  {cat:'leisure',name:'혼텀 씨워킹',vn:'sea walking Hon Thom',region:'honthom',price:2,tags:['헬멧','바닷속','수영못해도'],desc:'산소 헬멧을 쓰고 바닷속을 걷는 체험. 수영을 못해도 가능합니다.',tip:'귀 압력 조절(코 막고 숨 내쉬기)을 미리 연습하세요.',scene:{t:'islands'}},
+  {cat:'leisure',name:'카약·SUP',vn:'kayak SUP Ong Lang',region:'ongla',price:1,tags:['잔잔한바다','아침','패들'],desc:'바다가 잔잔한 옹랑 해변에서 카약·패들보드. 리조트에서 무료 대여하는 곳도 있습니다.',tip:'바람이 약한 아침 시간이 가장 좋아요.',scene:{t:'beach',v:'kayak'}},
+  {cat:'leisure',name:'밤 오징어 낚시 투어',vn:'squid fishing tour Phu Quoc',region:'hamninh',price:2,tags:['밤바다','낚시','체험'],desc:'해질녘 배를 타고 나가 불빛으로 오징어를 모아 낚는 투어. 잡은 오징어는 배 위에서 바로 구워 먹습니다.',tip:'긴팔 겉옷과 멀미약을 챙기세요.',scene:{t:'islands',v:'night'}},
+  {cat:'leisure',name:'빈펄 골프',vn:'Vinpearl Golf Phu Quoc',region:'north',price:3,tags:['골프','바다코스','18홀'],desc:'바다를 끼고 도는 북부의 리조트 골프장.',tip:'건기 오전 티타임이 덜 덥습니다.',scene:{t:'nature',v:'golf'}},
+  {cat:'leisure',name:'푸꾸옥 국립공원 트레킹',vn:'Phu Quoc National Park',region:'north',price:1,tags:['숲','트레킹','자연'],desc:'섬 북부 절반을 덮은 원시림. 가이드와 함께 숲길을 걷습니다.',tip:'모기 기피제 필수.',scene:{t:'nature'}},
+  // STAY
+  {cat:'stay',name:'JW 메리어트 에메랄드 베이',vn:'JW Marriott Phu Quoc Emerald Bay',region:'saokhem',price:4,rooms:244,roomTypes:'디럭스·스위트·하우스 스위트',kids:true,tags:['키즈클럽','디자인','켐비치'],desc:'가상의 옛 대학 캠퍼스를 콘셉트로 꾸민 남부 켐비치의 디자인 리조트. 건물마다 다른 학과 테마.',tip:'아이 키즈클럽 프로그램이 알찹니다.',scene:{t:'hotel',s:'campus',blocks:6,floors:4,per:10}},
+  {cat:'stay',name:'리젠트 푸꾸옥',vn:'Regent Phu Quoc',region:'longbeach',price:4,rooms:176,roomTypes:'스위트 + 1~4베드룸 풀빌라',kids:true,tags:['럭셔리','풀빌라','롱비치'],desc:'롱비치의 하이엔드 리조트. 바다를 마주한 스위트 동과 개인 풀이 딸린 빌라로 나뉩니다.',tip:'일몰 시간 해변 바 자리가 명당입니다.',scene:{t:'hotel',s:'mixed',floors:6,per:17,villas:74}},
+  {cat:'stay',name:'인터컨티넨탈 롱비치',vn:'InterContinental Phu Quoc Long Beach',region:'longbeach',price:3,rooms:459,roomTypes:'클래식·오션뷰·스위트·빌라',kids:true,tags:['타워','루프탑바','대형풀'],desc:'롱비치 남쪽의 대형 리조트. 최상층에 INK 360 스카이바가 있습니다.',tip:'고층 오션뷰 객실에서 보는 일몰이 압권.',scene:{t:'hotel',s:'tower',floors:21,per:22}},
+  {cat:'stay',name:'프리미어 빌리지',vn:'Premier Village Phu Quoc Resort',region:'south',price:4,rooms:90,roomTypes:'2~4베드룸 풀빌라',kids:true,tags:['곶','양쪽바다','풀빌라'],desc:'남쪽 끝 곶 위에 빌라가 흩어져 있어 양쪽 바다를 모두 볼 수 있는 빌라 리조트.',tip:'가족 여러 명이면 3~4베드룸 빌라 하나가 경제적입니다.',scene:{t:'hotel',s:'villa',villas:90,cape:true}},
+  {cat:'stay',name:'퓨전 리조트 푸꾸옥',vn:'Fusion Resort Phu Quoc',region:'ongla',price:4,rooms:97,roomTypes:'1~3베드룸 풀빌라',kids:false,tags:['스파포함','커플','조용함'],desc:'모든 빌라에 개인 풀, 매일 스파 포함. 신혼·커플에게 인기.',tip:'시내와 멀어 셔틀 시간표를 확인하세요.',scene:{t:'hotel',s:'villa',villas:97}},
+  {cat:'stay',name:'살린다 리조트',vn:'Salinda Resort Phu Quoc',region:'longbeach',price:3,rooms:121,roomTypes:'디럭스·스위트·빌라',kids:true,tags:['공항근처','정원','가성비럭셔리'],desc:'공항에서 가까운 롱비치의 정원형 리조트. 조용하고 관리가 깔끔합니다.',tip:'즈엉동 시내까지 그랩으로 10분.',scene:{t:'hotel',s:'campus',blocks:2,floors:4,per:15}},
+  {cat:'stay',name:'노보텔 푸꾸옥',vn:'Novotel Phu Quoc Resort',region:'longbeach',price:2,rooms:400,roomTypes:'디럭스·패밀리룸·빌라',kids:true,tags:['가족','대형풀','가성비'],desc:'롱비치 북쪽의 가족형 대형 리조트. 패밀리룸과 키즈 시설이 잘 되어 있습니다.',tip:'아이 2명 가족이면 패밀리룸이 편합니다.',scene:{t:'hotel',s:'campus',blocks:4,floors:5,per:20}},
+  {cat:'stay',name:'빈펄 리조트 & 스파',vn:'Vinpearl Resort & Spa Phu Quoc',region:'north',price:3,rooms:600,roomTypes:'디럭스·스위트·풀빌라 (단지별 상이)',kids:true,tags:['빈원더스근처','대형','올인클루시브'],desc:'북부 바이자이의 대형 리조트 단지. 빈원더스·사파리 셔틀이 편리합니다.',tip:'올인클루시브 패키지가 있는지 비교해보세요.',scene:{t:'hotel',s:'campus',blocks:3,floors:8,per:25}},
+  {cat:'stay',name:'라 베란다 엠갤러리',vn:'La Veranda Resort Phu Quoc MGallery',region:'longbeach',price:3,rooms:72,roomTypes:'디럭스·스위트·빌라',kids:false,tags:['콜로니얼','부티크','조용함'],desc:'프랑스 식민지풍 저층 건물과 정원이 예쁜 부티크 리조트.',tip:'시내 야시장까지 차로 5~10분.',scene:{t:'hotel',s:'campus',blocks:2,floors:3,per:12}},
+  {cat:'stay',name:'망고베이 리조트',vn:'Mango Bay Resort Phu Quoc',region:'ongla',price:2,rooms:44,roomTypes:'방갈로·빌라',kids:true,tags:['에코','자연','TV없음'],desc:'숲과 해변 사이 흙집 방갈로. 자연 속 쉼에 집중하는 에코 리조트.',tip:'벌레에 민감하면 고려하세요.',scene:{t:'hotel',s:'villa',villas:44}},
+  {cat:'stay',name:'뉴월드 푸꾸옥 리조트',vn:'New World Phu Quoc Resort',region:'saokhem',price:4,rooms:375,roomTypes:'1~3베드룸 빌라',kids:true,tags:['빌라단지','켐비치','가족'],desc:'켐비치를 따라 펼쳐진 대규모 빌라 리조트. 모든 객실이 독채 빌라입니다.',tip:'단지가 넓어 버기를 불러 이동합니다.',scene:{t:'hotel',s:'villa',villas:375}},
+  {cat:'stay',name:'즈엉동 시내 가성비 호텔',vn:'hotel Duong Dong',region:'duongdong',price:1,rooms:80,roomTypes:'스탠다드·디럭스·패밀리',kids:true,tags:['가성비','야시장도보','시내'],desc:'야시장과 로컬 맛집이 걸어서 닿는 시내 중급 호텔들. 1박 3~6만원대도 많습니다.',tip:'루프탑 수영장이 있는 곳을 고르면 만족도가 높아요.',scene:{t:'hotel',s:'tower',floors:8,per:10}},
+];
+D.forEach((d,i)=>d.id=i);
+
+const FOODS = [
+  {n:'고이까쯔엉',d:'청어회 무침',c:'#cdeee9',i:'solar:fish-linear'},
+  {n:'분꾸어이',d:'셀프 소스 쌀국수',c:'#fde4c8',i:'solar:bowl-linear'},
+  {n:'반깐 게',d:'꽃게 굵은면 국수',c:'#fbd7cd',i:'solar:soup-linear'},
+  {n:'성게구이',d:'파기름 올린 성게',c:'#e7def8',i:'solar:fire-linear'},
+  {n:'후추',d:'세계적 산지',c:'#e4f3dc',i:'solar:leaf-linear'},
+  {n:'느억맘',d:'명품 생선 액젓',c:'#fbecc0',i:'solar:bottle-linear'},
+  {n:'심 와인',d:'야생 열매 술',c:'#f3d6e4',i:'solar:wineglass-linear'},
+];
+const WEATHER = [30,20,50,90,250,340,400,420,380,300,160,60];
+const BUDGET = [
+  {n:'항공(왕복)',v:50,c:'#1f9a8a'},{n:'숙소 3박',v:36,c:'#7fd0c4'},{n:'식비',v:15,c:'#f6c453'},
+  {n:'투어·입장료',v:22,c:'#f08a6c'},{n:'마사지',v:6,c:'#b9a7e6'},{n:'교통·기타',v:7,c:'#6fbf73'}];
+const DIST = [
+  {n:'롱비치',m:12},{n:'즈엉동 시내',m:15},{n:'함닌 어촌',m:25},{n:'남부 안터이·선셋타운',m:32},{n:'사오·켐 해변',m:35},{n:'북부 빈원더스·사파리',m:45}];
+const PLANS = {
+  family:[
+    {d:'1일차',t:'도착 · 롱비치',l:['공항 → 리조트 체크인','리조트 수영장','선셋 사나토 일몰','즈엉동 야시장 저녁']},
+    {d:'2일차',t:'북부 하루',l:['오전 빈펄 사파리','점심 후 빈원더스','저녁 그랜드월드 곤돌라','대나무 전설 공연']},
+    {d:'3일차',t:'남부 바다',l:['혼텀 케이블카','아쿠아토피아 워터파크','선셋타운 키스브릿지','키스오브더시 쇼']},
+    {d:'4일차',t:'해변 · 쉼',l:['사오비치 물놀이','제트스키·바나나보트','함닌 꽃게 점심','저녁 마사지']},
+    {d:'5일차',t:'귀국',l:['후추농장 기념품','브런치 카페','공항(15분)','밤 비행 귀국']},
+  ],
+  couple:[
+    {d:'1일차',t:'도착 · 루프탑',l:['빌라 체크인','INK 360 스카이바','해산물 디너']},
+    {d:'2일차',t:'섬 호핑',l:['4섬 스노클링','보트 위 점심','선셋타운 산책','키스브릿지 일몰']},
+    {d:'3일차',t:'스파 데이',l:['리조트 스파','카약·SUP','쭈온쭈온 일몰 칵테일']},
+    {d:'4일차',t:'액티브',l:['패러세일링','사오비치','밤 오징어 낚시']},
+    {d:'5일차',t:'귀국',l:['브런치','시내 마사지','공항']},
+  ],
+};
+const PACK = ['여권(유효기간 6개월+)','항공권·숙소 바우처','그랩 앱 설치','현금 동 + 해외결제 카드','리프세이프 선크림','래쉬가드·수영복','아쿠아슈즈','모기 기피제','멀미약·상비약','방수팩','얇은 긴팔(에어컨·사원)','여행자 보험'];
+
+/* ---------------- UI ---------------- */
+const $ = s => document.querySelector(s);
+const regionName = r => REGIONS[r]?.name || '';
+let curCat='all', curRegion='all', q='';
+
+function chip(label, pressed, icon){ return `<button class="chip btn whitespace-nowrap inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-4 py-2.5 text-sm font-medium" aria-pressed="${pressed}">${icon?`<iconify-icon icon="${icon}" width="18"></iconify-icon>`:''}${label}</button>`; }
+function renderFilters(){
+  $('#cats').innerHTML = CATS.map(c=>chip(`${c.name} <span class="opacity-50">${c.id==='all'?D.length:D.filter(d=>d.cat===c.id).length}</span>`, curCat===c.id, c.icon)).join('');
+  [...$('#cats').children].forEach((b,i)=>b.onclick=()=>{curCat=CATS[i].id;renderFilters();renderGrid();});
+  const regs=[['all','전체'],...Object.entries(REGIONS).map(([k,v])=>[k,v.name])];
+  $('#regions').innerHTML = regs.map(([k,n])=>chip(n,curRegion===k)).join('');
+  [...$('#regions').children].forEach((b,i)=>b.onclick=()=>{curRegion=regs[i][0];renderFilters();renderGrid();});
+}
+const catOf = id => CATS.find(c=>c.id===id);
+const catColor = {food:'#fbd7cd',cafe:'#fde4c8',bar:'#e7def8',spa:'#f3d6e4',family:'#e4f3dc',leisure:'#cdeee9',stay:'#fbecc0'};
+function renderGrid(){
+  const list = D.filter(d=>(curCat==='all'||d.cat===curCat)&&(curRegion==='all'||d.region===curRegion)&&(!q||(d.name+d.vn+d.tags.join()+d.desc).toLowerCase().includes(q)));
+  $('#count').textContent = `${list.length}곳을 찾았습니다`;
+  $('#grid').innerHTML = list.map(d=>`
+   <article class="card rounded-[1.5rem] bg-white border border-ink/5 p-5 flex flex-col">
+     <div class="flex items-start gap-3">
+       <span class="w-12 h-12 rounded-2xl grid place-items-center shrink-0" style="background:${catColor[d.cat]}"><iconify-icon icon="${catOf(d.cat).icon}" width="24"></iconify-icon></span>
+       <div class="min-w-0"><h3 class="font-bold leading-snug">${d.name}</h3><p class="text-xs text-ink/50 truncate">${d.vn}</p></div>
+       <span class="ml-auto text-xs font-semibold text-sea-700 whitespace-nowrap">${P(d.price)}</span>
+     </div>
+     <p class="mt-3 text-sm text-ink/70 leading-relaxed">${d.desc}</p>
+     ${d.rooms?`<p class="mt-3 text-xs font-medium bg-sun/20 rounded-xl px-3 py-2 inline-flex items-center gap-1.5 self-start"><iconify-icon icon="solar:bed-linear"></iconify-icon>약 ${d.rooms}실 · ${d.roomTypes}</p>`:''}
+     <div class="mt-3 flex flex-wrap gap-1.5">${[regionName(d.region),...d.tags].map((t,i)=>`<span class="text-[11px] rounded-full px-2.5 py-1 ${i===0?'bg-sea-50 text-sea-700':'bg-shell text-ink/60'}">${i===0?'':'#'}${t}</span>`).join('')}</div>
+     <div class="mt-auto pt-5 flex gap-2">
+       <button data-3d="${d.id}" class="btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-ink text-sand px-4 py-3 text-sm font-semibold min-h-[44px]"><iconify-icon icon="solar:box-linear" width="18"></iconify-icon>3D로 보기</button>
+       <a target="_blank" rel="noopener" href="${mapUrl(d)}" class="btn inline-flex items-center justify-center rounded-full border border-ink/10 w-12 min-h-[44px]" aria-label="구글 지도"><iconify-icon icon="solar:map-point-linear" width="20"></iconify-icon></a>
+     </div>
+   </article>`).join('') || `<p class="text-ink/50 col-span-full py-10 text-center">조건에 맞는 곳이 없습니다. 필터를 바꿔보세요.</p>`;
+}
+const mapUrl = d => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.vn+' Phu Quoc');
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderGrid();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-3d]'); if(b) openModal(D[+b.dataset['3d']]);});
+
+/* infographics */
+(function weather(){
+  const W=620,H=240,max=450,bw=36,gap=(W-40-12*bw)/11; let s='';
+  [100,200,300,400].forEach(v=>{const y=200-v/max*170; s+=`<line x1="30" x2="${W}" y1="${y}" y2="${y}" stroke="#1d2b2f" stroke-opacity=".08" class="dash"/><text x="0" y="${y+4}" font-size="10" fill="#1d2b2f" fill-opacity=".4">${v}</text>`;});
+  WEATHER.forEach((v,i)=>{const x=36+i*(bw+gap),h=v/max*170,dry=[0,1,2,3,10,11].includes(i);
+    s+=`<rect x="${x}" y="${200-h}" width="${bw}" height="${h}" rx="10" fill="${dry?'#f6c453':'#7fd0c4'}"><animate attributeName="height" from="0" to="${h}" dur=".9s" fill="freeze"/><animate attributeName="y" from="200" to="${200-h}" dur=".9s" fill="freeze"/></rect>
+    <text x="${x+bw/2}" y="218" text-anchor="middle" font-size="12" fill="#1d2b2f" fill-opacity=".7">${i+1}월</text>
+    <text x="${x+bw/2}" y="${194-h}" text-anchor="middle" font-size="10" fill="#1d2b2f" fill-opacity=".55">${v}</text>`;
+    if(dry) s+=`<circle cx="${x+bw/2}" cy="236" r="3" fill="#f6c453"/>`;});
+  s+=`<text x="30" y="12" font-size="11" fill="#1d2b2f" fill-opacity=".5">강수량(mm, 평균 근사치)</text>`;
+  $('#weather').innerHTML=s;
+})();
+(function donut(){
+  const tot=BUDGET.reduce((a,b)=>a+b.v,0); let a0=-Math.PI/2,s='';
+  BUDGET.forEach(b=>{const a1=a0+b.v/tot*Math.PI*2,r=50,cx=60,cy=60,l=a1-a0>Math.PI?1:0;
+    s+=`<path d="M${cx+r*Math.cos(a0)} ${cy+r*Math.sin(a0)} A${r} ${r} 0 ${l} 1 ${cx+r*Math.cos(a1)} ${cy+r*Math.sin(a1)}" stroke="${b.c}" stroke-width="18" fill="none" stroke-linecap="butt"/>`;a0=a1;});
+  s+=`<text x="60" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#1d2b2f">${tot}만원</text><text x="60" y="74" text-anchor="middle" font-size="8" fill="#1d2b2f" fill-opacity=".5">1인 합계 예시</text>`;
+  $('#donut').innerHTML=s;
+  $('#budgetLegend').innerHTML=BUDGET.map(b=>`<li class="flex items-center gap-2"><i class="w-2.5 h-2.5 rounded-full inline-block" style="background:${b.c}"></i>${b.n}<b class="ml-auto pl-3">${b.v}</b></li>`).join('');
+})();
+$('#dist').innerHTML = DIST.map(d=>`<div class="grid grid-cols-[8.5rem_1fr_3rem] items-center gap-3 text-sm"><span class="truncate">${d.n}</span><div class="h-3 rounded-full bg-white overflow-hidden"><div class="h-full rounded-full bg-sea-500 reveal-bar" style="width:${d.m/50*100}%"></div></div><b class="text-right">${d.m}분</b></div>`).join('');
+$('#foods').innerHTML = FOODS.map(f=>`<div class="rounded-2xl p-4 text-center" style="background:${f.c}"><div class="w-12 h-12 mx-auto rounded-full bg-white/70 grid place-items-center"><iconify-icon icon="${f.i}" width="24"></iconify-icon></div><p class="mt-2 font-bold text-sm">${f.n}</p><p class="text-xs text-ink/60">${f.d}</p></div>`).join('');
+const conv=()=>{$('#vnd').textContent=Math.round((+$('#krw').value||0)*(+$('#rate').value||0)).toLocaleString('ko-KR');};
+$('#krw').oninput=conv;$('#rate').oninput=conv;conv();
+
+/* stay table */
+const stays=D.filter(d=>d.cat==='stay');
+$('#stayRows').innerHTML=stays.map(d=>`<tr class="border-t border-ink/5"><td class="p-4 font-semibold">${d.name}<div class="text-xs text-ink/40 font-normal">${P(d.price)}</div></td><td class="p-4 text-ink/70">${regionName(d.region)}</td><td class="p-4 font-display font-bold">${d.rooms}</td><td class="p-4 text-ink/70">${d.roomTypes}</td><td class="p-4">${d.kids?'<iconify-icon class="text-sea-600" icon="solar:check-circle-bold" width="20"></iconify-icon>':'<span class="text-ink/30">-</span>'}</td><td class="p-4"><button data-3d="${d.id}" class="btn rounded-full bg-sea-50 text-sea-700 px-3 py-2 text-xs font-semibold whitespace-nowrap">3D</button></td></tr>`).join('');
+const maxR=Math.max(...stays.map(s=>s.rooms));
+$('#roomBars').innerHTML=[...stays].sort((a,b)=>b.rooms-a.rooms).map(d=>`<div class="grid grid-cols-[9rem_1fr_2.5rem] items-center gap-2 text-xs"><span class="truncate">${d.name}</span><div class="h-2.5 rounded-full bg-shell"><div class="h-full rounded-full" style="width:${d.rooms/maxR*100}%;background:${d.scene.s==='villa'?'#f08a6c':'#1f9a8a'}"></div></div><b class="text-right">${d.rooms}</b></div>`).join('')+`<p class="text-[11px] text-ink/50 pt-1"><i class="inline-block w-2 h-2 rounded-full bg-coral"></i> 독채 빌라형 &nbsp; <i class="inline-block w-2 h-2 rounded-full bg-sea-500"></i> 건물(호텔)형</p>`;
+
+/* itinerary */
+let plan='family';
+function renderPlan(){
+  $('#planTabs').innerHTML=[['family','가족'],['couple','커플']].map(([k,n])=>`<button data-p="${k}" class="btn rounded-full px-5 py-2.5 text-sm font-semibold ${plan===k?'bg-sun text-ink':'bg-white/10 text-sand'}">${n}</button>`).join('');
+  $('#planTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{plan=b.dataset.p;renderPlan();});
+  $('#timeline').innerHTML=PLANS[plan].map((p,i)=>`<li class="relative rounded-[1.5rem] bg-white/5 border border-white/10 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,.08)]" style="margin-top:${i%2?'1.5rem':'0'}">
+    <span class="font-display text-sun text-sm font-bold">${p.d}</span><h3 class="font-bold text-lg mt-1">${p.t}</h3>
+    <ul class="mt-3 space-y-2 text-sm text-sand/75">${p.l.map((x,j)=>`<li class="flex gap-2"><span class="w-5 h-5 rounded-full bg-white/10 text-[10px] grid place-items-center shrink-0">${j+1}</span>${x}</li>`).join('')}</ul></li>`).join('');
+}
+renderPlan();
+
+/* packing */
+let packed={}; try{packed=JSON.parse(localStorage.getItem('pq-pack')||'{}');}catch(e){}
+$('#packList').innerHTML=PACK.map((p,i)=>`<label class="flex items-center gap-3 rounded-2xl bg-white border border-ink/5 px-4 py-3 cursor-pointer"><input type="checkbox" class="check w-5 h-5 accent-[#1f9a8a]" data-i="${i}" ${packed[i]?'checked':''}><span class="text-sm">${p}</span></label>`).join('');
+$('#packList').addEventListener('change',e=>{packed[e.target.dataset.i]=e.target.checked;try{localStorage.setItem('pq-pack',JSON.stringify(packed));}catch(err){}});
+
+$('#share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);$('#share span').textContent='복사했습니다';}catch(e){$('#share span').textContent=location.href;}};
+
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+renderFilters(); renderGrid();
+
+/* ---------------- 3D: ISLAND ---------------- */
+const ISLAND=[[-8,24],[0,25.5],[8,23.5],[11.5,18],[10.5,10],[8.5,3],[6,-6],[4,-14],[2,-20],[0,-25],[-1.5,-25.5],[-3,-18],[-4.2,-10],[-6,-2],[-6.8,3],[-8.5,8],[-10.5,14],[-11.5,20]];
+(function island(){
+  const el=$('#island'); const r=new THREE.WebGLRenderer({antialias:true,alpha:true}); r.setPixelRatio(Math.min(devicePixelRatio,2));
+  el.appendChild(r.domElement);
+  const sc=new THREE.Scene(); const cam=new THREE.PerspectiveCamera(40,1,.1,500); cam.position.set(28,46,52);
+  const ctl=new OrbitControls(cam,r.domElement); ctl.enableDamping=true; ctl.autoRotate=true; ctl.autoRotateSpeed=.6; ctl.maxPolarAngle=1.25; ctl.minDistance=30; ctl.maxDistance=110; ctl.enablePan=false; ctl.target.set(0,0,2);
+  sc.add(new THREE.HemisphereLight(0xffffff,0x9fd8cf,1.6)); const dl=new THREE.DirectionalLight(0xfff1d6,1.6); dl.position.set(-20,40,20); sc.add(dl);
+  const water=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x8fd6cc,roughness:.6})); water.rotation.x=-Math.PI/2; sc.add(water);
+  const mk=(pts,h,col,y=0)=>{const s=new THREE.Shape(pts.map(([x,z])=>new THREE.Vector2(x,z))); const g=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.6,bevelThickness:.4,bevelSegments:2}); g.rotateX(Math.PI/2); g.translate(0,h+y,0);
+    const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:col,roughness:.9,flatShading:true})); sc.add(m); return m;};
+  // flip z so north is up-screen (negative z)
+  const isl=ISLAND.map(([x,y])=>[x,-y]);
+  mk(isl.map(([x,z])=>[x*1.06,z*1.04]),.4,0xf3e2bd,0);   // sand rim
+  mk(isl,1.6,0x86c98a,.2);                                    // land
+  mk([[-6,-22],[2,-23],[7,-18],[5,-10],[-2,-8],[-8,-14]],2.2,0x5ea865,.8); // northern forest highlands
+  mk([[1.5,28],[4.5,28.5],[4.8,31],[2,31.5]],1,0x86c98a,0); // Hon Thom
+  [[-3,24],[ -4.5,27],[0,26.5]].forEach(([x,z])=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.9,0),new THREE.MeshStandardMaterial({color:0x86c98a,flatShading:true})); m.position.set(x,.3,z); m.scale.y=.5; sc.add(m);});
+  // pins
+  const pins=[]; const tip=$('#islandTip');
+  Object.entries(REGIONS).forEach(([k,v],i)=>{
+    const g=new THREE.Group(); const col=[0xf08a6c,0xf6c453,0x1f9a8a,0xb9a7e6][i%4];
+    const head=new THREE.Mesh(new THREE.SphereGeometry(1.1,20,16),new THREE.MeshStandardMaterial({color:col,roughness:.4}));head.position.y=4.2;
+    const stem=new THREE.Mesh(new THREE.ConeGeometry(.7,3,16),new THREE.MeshStandardMaterial({color:col}));stem.rotation.x=Math.PI;stem.position.y=2.4;
+    g.add(head,stem); g.position.set(v.pos[0],1.8,-v.pos[1]); g.userData={k,name:v.name,n:D.filter(d=>d.region===k).length,phase:i}; sc.add(g); pins.push(g);
+  });
+  const ray=new THREE.Raycaster(), mp=new THREE.Vector2(); let hov=null;
+  const pick=e=>{const b=r.domElement.getBoundingClientRect(); mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1); ray.setFromCamera(mp,cam); const h=ray.intersectObjects(pins,true)[0]; return h?h.object.parent:null;};
+  r.domElement.addEventListener('pointermove',e=>{hov=pick(e); r.domElement.style.cursor=hov?'pointer':'grab'; if(hov){const b=r.domElement.getBoundingClientRect(); tip.style.left=(e.clientX-b.left)+'px'; tip.style.top=(e.clientY-b.top)+'px'; tip.textContent=`${hov.userData.name} · ${hov.userData.n}곳`; tip.style.opacity=1;} else tip.style.opacity=0;});
+  r.domElement.addEventListener('click',e=>{const p=pick(e); if(p){curRegion=p.userData.k;curCat='all';renderFilters();renderGrid();$('#explore').scrollIntoView({behavior:'smooth'});}});
+  const fit=()=>{const w=el.clientWidth,h=el.clientHeight; r.setSize(w,h,false); cam.aspect=w/h; cam.updateProjectionMatrix();}; new ResizeObserver(fit).observe(el); fit();
+  const clk=new THREE.Clock();
+  (function loop(){const t=clk.getElapsedTime(); pins.forEach(p=>{p.position.y=1.8+Math.sin(t*2+p.userData.phase)*.35; p.scale.setScalar(p===hov?1.3:1);}); ctl.autoRotate=!hov; ctl.update(); r.render(sc,cam); requestAnimationFrame(loop);})();
+})();
+
+/* ---------------- 3D: PLACE VIEWER ---------------- */
+const V={}; let anims=[], hoverables=[], raf=0;
+function initViewer(){
+  if(V.r) return; const el=$('#viewer');
+  V.r=new THREE.WebGLRenderer({antialias:true}); V.r.setPixelRatio(Math.min(devicePixelRatio,2)); V.r.shadowMap.enabled=true; el.appendChild(V.r.domElement);
+  V.cam=new THREE.PerspectiveCamera(45,1,.1,800); V.ctl=new OrbitControls(V.cam,V.r.domElement); V.ctl.enableDamping=true; V.ctl.maxPolarAngle=1.45; V.ctl.autoRotate=true; V.ctl.autoRotateSpeed=.8;
+  V.fit=()=>{const w=el.clientWidth,h=el.clientHeight; if(!w) return; V.r.setSize(w,h,false); V.cam.aspect=w/h; V.cam.updateProjectionMatrix();}; new ResizeObserver(V.fit).observe(el);
+  const ray=new THREE.Raycaster(), mp=new THREE.Vector2(), tip=$('#viewTip');
+  V.r.domElement.addEventListener('pointermove',e=>{ if(!hoverables.length){tip.style.opacity=0;return;}
+    const b=V.r.domElement.getBoundingClientRect(); mp.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1); ray.setFromCamera(mp,V.cam);
+    const h=ray.intersectObjects(hoverables)[0];
+    if(h&&h.instanceId!=null&&h.object.userData.label){ tip.textContent=h.object.userData.label(h.instanceId); tip.style.left=(e.clientX-b.left)+'px'; tip.style.top=(e.clientY-b.top)+'px'; tip.style.opacity=1; V.ctl.autoRotate=false; }
+    else tip.style.opacity=0; });
+}
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75,flatShading:true});
+function add(sc,geo,col,x=0,y=0,z=0,opt={}){const m=new THREE.Mesh(geo,typeof col==='object'?col:M(col)); m.position.set(x,y,z); m.castShadow=opt.shadow!==false; m.receiveShadow=true; if(opt.ry) m.rotation.y=opt.ry; sc.add(m); return m;}
+const box=(sc,w,h,d,c,x,y,z,o)=>add(sc,new THREE.BoxGeometry(w,h,d),c,x,y+h/2,z,o);
+function palm(sc,x,z,s=1){const t=add(sc,new THREE.CylinderGeometry(.12*s,.2*s,3*s,6),0x9b7b55,x,1.5*s,z); t.rotation.z=.12;
+  for(let i=0;i<6;i++){const l=add(sc,new THREE.ConeGeometry(.35*s,2*s,4),0x4fa860,x,3*s,z); l.rotation.z=Math.PI/2.4; l.rotation.y=i*Math.PI/3; l.position.x+=Math.cos(i*Math.PI/3)*.6*s; l.position.z-=Math.sin(i*Math.PI/3)*.6*s;}}
+function umbrella(sc,x,z,c){add(sc,new THREE.CylinderGeometry(.05,.05,2,6),0xffffff,x,1,z); add(sc,new THREE.ConeGeometry(1.2,.6,8),c,x,2.1,z);}
+function table(sc,x,z,c=0x9b7b55){add(sc,new THREE.CylinderGeometry(.6,.6,.08,12),c,x,.75,z); add(sc,new THREE.CylinderGeometry(.06,.06,.75,6),c,x,.37,z); for(let i=0;i<4;i++){const a=i*Math.PI/2; box(sc,.35,.45,.35,0xf3ead9,x+Math.cos(a)*1,0,z+Math.sin(a)*1);}}
+function ground(sc,c,size=80){const g=add(sc,new THREE.PlaneGeometry(size,size),c,0,0,0,{shadow:false}); g.rotation.x=-Math.PI/2; return g;}
+function sea(sc,z0=0,size=160){const s=add(sc,new THREE.PlaneGeometry(size,size/2,30,15),new THREE.MeshStandardMaterial({color:0x4fb8b0,roughness:.3,flatShading:true,transparent:true,opacity:.95}),0,.02,z0+size/4,{shadow:false}); s.rotation.x=-Math.PI/2;
+  const pos=s.geometry.attributes.position; anims.push(t=>{for(let i=0;i<pos.count;i++){pos.setZ(i,Math.sin(pos.getX(i)*.3+t*1.5)*.12+Math.cos(pos.getY(i)*.4+t)*.1);} pos.needsUpdate=true;}); return s;}
+function inst(sc,geo,mat,n,place,label){const m=new THREE.InstancedMesh(geo,mat,n); const o=new THREE.Object3D(); for(let i=0;i<n;i++){place(o,i); o.updateMatrix(); m.setMatrixAt(i,o.matrix);} m.castShadow=true; m.receiveShadow=true; if(label){m.userData.label=label; hoverables.push(m);} sc.add(m); return m;}
+
+function building(sc,{x=0,z=0,floors,per,col=0xf7efe2,idx0=0,total,label,ry=0}){
+  const fw=1.6, width=per*fw/2+1, depth=4, fh=1.2, H=floors*fh;
+  const g=new THREE.Group(); g.position.set(x,0,z); g.rotation.y=ry; sc.add(g);
+  const body=new THREE.Mesh(new THREE.BoxGeometry(width,H,depth),M(col)); body.position.y=H/2; body.castShadow=body.receiveShadow=true; g.add(body);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(width+.4,.3,depth+.4),M(0x1f9a8a)); roof.position.y=H+.15; g.add(roof);
+  // rooms: half facing sea (front), half back
+  const winMat=new THREE.MeshStandardMaterial({color:0x9fe3f0,emissive:0x2a8fa0,emissiveIntensity:.25,roughness:.2});
+  const n=floors*per, half=Math.ceil(per/2); const m=new THREE.InstancedMesh(new THREE.BoxGeometry(1.1,.75,.25),winMat,n); const o=new THREE.Object3D();
+  for(let i=0;i<n;i++){const f=Math.floor(i/per), k=i%per, front=k<half, c=front?k:k-half;
+    o.position.set(-width/2+1+c*fw, f*fh+.7, front?depth/2+.05:-depth/2-.05); o.updateMatrix(); m.setMatrixAt(i,o.matrix);
+    const balcony=f%2===0; }
+  m.userData.label=i=>{const f=Math.floor(i/per)+1,k=i%per; return `${label} · ${f}층 ${String(k+1).padStart(2,'0')}호 (${k<half?'오션뷰':'가든뷰'}) · 예시 배치`;};
+  hoverables.push(m); g.add(m);
+  for(let f=1;f<floors;f++){const b=new THREE.Mesh(new THREE.BoxGeometry(width+.3,.12,.6),M(0xffffff)); b.position.set(0,f*fh,depth/2+.3); g.add(b);}
+  return {width,H};
+}
+function villas(sc,n,{cape=false,label}){
+  const body=new THREE.BoxGeometry(2.4,1.6,2.4), roof=new THREE.ConeGeometry(2.1,1.1,4), pool=new THREE.BoxGeometry(1.6,.1,1.1);
+  const pos=[]; const cols=Math.ceil(Math.sqrt(n*2.2));
+  for(let i=0;i<n;i++){ if(cape){const a=(i/n)*Math.PI*1.6-Math.PI*.8, ring=1+(i%3); const r=8+ring*4.2; pos.push([Math.sin(a)*r,-Math.cos(a)*r*1.2+4]);}
+    else{const row=Math.floor(i/cols), c=i%cols; pos.push([(c-cols/2)*4.2+(row%2)*2.1, -row*4.6+2]);}}
+  inst(sc,body,M(0xf7efe2),n,(o,i)=>{o.position.set(pos[i][0],.8,pos[i][1]);},i=>`${label} · 빌라 ${i+1}번 (개인 풀) · 예시 배치`);
+  inst(sc,roof,M(0xc8734f),n,(o,i)=>{o.position.set(pos[i][0],2.15,pos[i][1]); o.rotation.y=Math.PI/4;});
+  inst(sc,pool,new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),n,(o,i)=>{o.position.set(pos[i][0],.06,pos[i][1]+1.9); o.rotation.y=0;});
+  const minZ=Math.min(...pos.map(p=>p[1])); return {minZ,span:Math.max(...pos.map(p=>Math.abs(p[0])))};
+}
+
+const SCENES={
+  hotel(sc,d){ const s=d.scene; ground(sc,0xa9d79a,300); const sand=add(sc,new THREE.PlaneGeometry(300,14),0xf3e2bd,0,.01,14,{shadow:false}); sand.rotation.x=-Math.PI/2; sea(sc,21,300);
+    let R=30;
+    if(s.s==='tower'){ building(sc,{floors:s.floors,per:s.per,label:d.name}); R=Math.max(30,s.floors*2.2); add(sc,new THREE.BoxGeometry(16,.2,6),new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),0,.1,8); }
+    if(s.s==='campus'){ const cols=Math.min(3,s.blocks); for(let b=0;b<s.blocks;b++){const c=b%cols,r=Math.floor(b/cols); const idx=b*s.floors*s.per; building(sc,{x:(c-(cols-1)/2)*(s.per*.8+6),z:-r*12,floors:s.floors,per:s.per,label:`${d.name} ${b+1}동`,col:[0xf7efe2,0xf4dcc4,0xe8efe0][b%3]});}
+      add(sc,new THREE.BoxGeometry(14,.2,5),new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),0,.1,8); R=Math.max(34,s.per*2.2+s.blocks*3); }
+    if(s.s==='mixed'){ building(sc,{x:-14,floors:s.floors,per:s.per,label:`${d.name} 스위트동`}); villas(sc,s.villas,{label:d.name}); R=48; }
+    if(s.s==='villa'){ const v=villas(sc,s.villas,{cape:s.cape,label:d.name}); R=Math.max(30,v.span*1.3,-v.minZ*1.2); }
+    for(let i=-6;i<=6;i++) palm(sc,i*7+(i%2),11+(i%3),1.1);
+    for(let i=0;i<8;i++) umbrella(sc,-21+i*6,16,[0xf08a6c,0xf6c453,0xffffff][i%3]);
+    return R; },
+  shop(sc,d){ const v=d.scene.v; ground(sc,v==='seafood'?0xe9dcc4:0xe8e1d3);
+    const wall={food:0xf6d6b8,seafood:0xfaf1e3,cafe:0xe9d3b6,museum:0xcfc8bb}[v]||0xf6d6b8;
+    box(sc,10,4,7,wall,0,0,-3); box(sc,10.6,.4,7.6,0x7a5a3c,0,4,-3); box(sc,6,2.4,.2,0x2f4a4f,0,.2,.55);
+    const aw=add(sc,new THREE.BoxGeometry(11,.15,3),v==='food'?0xd8553f:0x1f9a8a,0,3.2,1.6); aw.rotation.x=.3;
+    if(v==='food'||v==='seafood') for(let i=0;i<6;i++){const l=add(sc,new THREE.SphereGeometry(.3,10,8),new THREE.MeshStandardMaterial({color:0xff5a3c,emissive:0xff3a1c,emissiveIntensity:.6}),-4+i*1.6,2.9,3); anims.push(t=>l.position.y=2.9+Math.sin(t*2+i)*.05);}
+    if(v==='seafood'){ sea(sc,6); box(sc,22,.3,8,0xb08a5c,0,0,8); for(let i=0;i<3;i++) box(sc,1.6,1,1,new THREE.MeshStandardMaterial({color:0x7fd0f0,transparent:true,opacity:.6}),-4+i*2,0,1.5); }
+    for(let i=0;i<6;i++) table(sc,-6+(i%3)*6,(v==='seafood'?7:4)+Math.floor(i/3)*3.5);
+    if(v==='cafe') { umbrella(sc,-6,4,0xffffff); umbrella(sc,6,4,0xf6c453); }
+    palm(sc,-8,-1); palm(sc,8.5,-2); return 22; },
+  market(sc){ ground(sc,0x6d6a66); const cols=[0xf08a6c,0xf6c453,0x1f9a8a,0xb9a7e6,0x6fbf73];
+    for(let r=0;r<2;r++) for(let i=0;i<7;i++){const x=-15+i*5,z=r?5:-5; box(sc,4,1,2.4,0xf3ead9,x,0,z); add(sc,new THREE.ConeGeometry(3.1,1.2,4),cols[(i+r)%5],x,3,z,{ry:Math.PI/4}); add(sc,new THREE.CylinderGeometry(.08,.08,2.4,6),0xffffff,x-1.8,1.2,z);
+      const l=add(sc,new THREE.SphereGeometry(.25,8,6),new THREE.MeshStandardMaterial({color:0xffe08a,emissive:0xffc040,emissiveIntensity:1}),x,2.2,z+(r?-1.4:1.4)); anims.push(t=>l.material.emissiveIntensity=.7+Math.sin(t*3+i)*.3);}
+    for(let i=0;i<10;i++){const p=add(sc,new THREE.CapsuleGeometry(.3,.8,4,8),[0x2f4a4f,0xd8553f,0x1f9a8a][i%3],-16+i*3.5,.8,0); const sp=.5+Math.random(); anims.push(t=>p.position.x=((-16+i*3.5+t*sp*2+20)%36)-18);}
+    return 24; },
+  pier(sc){ sea(sc,-30,200); ground(sc,0xa9d79a,40).position.z=-28; box(sc,2.5,.4,30,0xb08a5c,0,1,-2); for(let i=0;i<10;i++) add(sc,new THREE.CylinderGeometry(.15,.15,2,6),0x7a5a3c,i%2?1.2:-1.2,.6,-15+i*3);
+    box(sc,10,3,7,0xf6d6b8,0,1.4,15); add(sc,new THREE.ConeGeometry(7,2.5,4),0xc8734f,0,5.6,15,{ry:Math.PI/4}); for(let i=0;i<4;i++) table(sc,-3+i*2,19);
+    for(let i=0;i<4;i++){const b=box(sc,1.6,.6,4,[0x1f9a8a,0xd8553f,0xf6c453,0x2f4a4f][i],-8+i*5+(i>1?6:0),.1,6+i*2); const z0=b.position.z; anims.push(t=>{b.position.y=.4+Math.sin(t*1.5+i)*.12; b.rotation.z=Math.sin(t+i)*.05;});}
+    return 30; },
+  hill(sc){ ground(sc,0x86c98a,200); const h=add(sc,new THREE.ConeGeometry(18,8,8),0x6fb877,0,4,-4); box(sc,9,2.6,6,0xf3ead9,0,8,-4); box(sc,10,.3,8,0x7a5a3c,0,10.6,-4); box(sc,12,.2,4,0xb08a5c,0,8,1.5);
+    for(let i=0;i<4;i++) table(sc,-4.5+i*3,0+0); sc.children.slice(-20).forEach(m=>{ if(m.position.y<2&&m.position.z>-1&&m.position.z<4) m.position.y+=8;});
+    for(let i=0;i<30;i++){const a=Math.random()*Math.PI*2,r=20+Math.random()*25; box(sc,2+Math.random()*2,1+Math.random()*4,2+Math.random()*2,[0xf7efe2,0xf4dcc4,0xe9d3b6][i%3],Math.cos(a)*r,0,Math.sin(a)*r+10);}
+    sea(sc,30,200); return 34; },
+  town(sc){ ground(sc,0xe8e1d3); sea(sc,6); const cols=[0xf6b7a8,0xf6d68a,0xa8d8e8,0xf3ead9,0xc9e3b0,0xe7c5ef];
+    for(let i=0;i<10;i++){const h=3+(i%3)*1.5; box(sc,3.4,h,4,cols[i%6],-17+i*3.6,0,-4-(i%2)*1.2); box(sc,3.6,.3,4.2,0xffffff,-17+i*3.6,h,-4-(i%2)*1.2);}
+    // tower clock
+    box(sc,2.4,10,2.4,0xf6d68a,12,0,-10); add(sc,new THREE.ConeGeometry(1.9,2.5,4),0xc8734f,12,11.2,-10,{ry:Math.PI/4});
+    for(let i=0;i<4;i++) table(sc,-12+i*5,1.5); kissBridge(sc,0,18); return 30; },
+  bridge(sc){ sea(sc,-40,200); ground(sc,0xe8e1d3,60).position.z=-35; kissBridge(sc,0,4);
+    for(let i=0;i<20;i++){const f=add(sc,new THREE.SphereGeometry(.25,8,6),new THREE.MeshBasicMaterial({color:[0xffd36b,0xff8a6c,0x8fe0ff][i%3]}),0,0,0); const a=i/20*Math.PI*2; anims.push(t=>{const k=(t*.6+i/20)%1; f.position.set(Math.cos(a)*k*8,18+k*6-k*k*8,10+Math.sin(a)*k*8); f.material.opacity=1-k; f.material.transparent=true;});}
+    return 32; },
+  rooftop(sc,d){ ground(sc,0xa9d79a,200); sea(sc,14,200); building(sc,{floors:21,per:22,label:'인터컨티넨탈 롱비치'});
+    box(sc,20,.4,8,0x2f3a3d,0,25.3,0); for(let i=0;i<12;i++){const l=add(sc,new THREE.SphereGeometry(.22,8,6),new THREE.MeshStandardMaterial({color:0xffe08a,emissive:0xffb040,emissiveIntensity:1.2}),-9+i*1.65,26.6,3.6); anims.push(t=>l.material.emissiveIntensity=.8+Math.sin(t*2+i)*.4);}
+    for(let i=0;i<4;i++) table(sc,-6+i*4,0); sc.children.slice(-20).forEach(m=>{ if(m.position.y<1.5) m.position.y+=25.7;});
+    V.r.setClearColor(0xf7b48a); return 50; },
+  beachbar(sc,d){ ground(sc,0xf3e2bd); sea(sc,4); box(sc,8,3,5,0xb08a5c,0,0,-8); add(sc,new THREE.ConeGeometry(6.5,2.6,4),0xd9b26a,0,4.3,-8,{ry:Math.PI/4});
+    for(let i=0;i<10;i++) add(sc,new THREE.SphereGeometry(.8,10,8),[0xf08a6c,0xf6c453,0x1f9a8a,0xffffff][i%4],-12+i*2.6,.5,-1+(i%2)*1.6).scale.y=.6;
+    const fire=add(sc,new THREE.ConeGeometry(.6,1.6,8),new THREE.MeshBasicMaterial({color:0xff8a3c}),0,1.2,2); anims.push(t=>{fire.scale.set(1,1+Math.sin(t*12)*.25,1);});
+    if(d.scene.v==='sanato'){ for(let i=0;i<3;i++){ const g=add(sc,new THREE.TorusGeometry(2.4,.25,8,24),0xf3ead9,-8+i*8,3,16); g.rotation.y=.2;} const ele=box(sc,4,4,6,0xbdb6aa,10,0,20); }
+    palm(sc,-10,-6); palm(sc,10,-6); palm(sc,-14,-3,1.2); V.r.setClearColor(0xf9c49a); return 26; },
+  spa(sc,d){ ground(sc,0xa9d79a); const local=d.scene.v==='local';
+    const pav=(x,z)=>{for(const [a,b] of [[-2,-2],[2,-2],[-2,2],[2,2]]) add(sc,new THREE.CylinderGeometry(.15,.15,3,6),0x7a5a3c,x+a,1.5,z+b); add(sc,new THREE.ConeGeometry(4,1.8,4),local?0xd9b26a:0x7a5a3c,x,3.8,z,{ry:Math.PI/4}); box(sc,1,.6,2.4,0xffffff,x-.8,0,z); box(sc,1,.6,2.4,0xffffff,x+.8,0,z);};
+    pav(-6,0); pav(6,0); if(!local) pav(0,-8);
+    add(sc,new THREE.BoxGeometry(10,.15,5),new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),0,.08,7);
+    for(let i=0;i<6;i++) add(sc,new THREE.SphereGeometry(.25,8,6),new THREE.MeshStandardMaterial({color:0xfff1c0,emissive:0xffd070,emissiveIntensity:.8}),-4+i*1.6,.25,4.2);
+    palm(sc,-11,-3); palm(sc,11,-4); palm(sc,0,12,1.2); return 22; },
+  park(sc){ ground(sc,0x9fd08f,200); // ferris wheel
+    const wheel=new THREE.Group(); wheel.position.set(-8,10,-4); sc.add(wheel); const rim=new THREE.Mesh(new THREE.TorusGeometry(8,.25,8,40),M(0xffffff)); wheel.add(rim);
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2; const sp=new THREE.Mesh(new THREE.BoxGeometry(.15,8,.15),M(0xffffff)); sp.position.set(Math.cos(a)*4,Math.sin(a)*4,0); sp.rotation.z=a-Math.PI/2; wheel.add(sp);
+      const cab=new THREE.Mesh(new THREE.BoxGeometry(1.2,1.2,1.2),M([0xf08a6c,0xf6c453,0x1f9a8a,0xb9a7e6][i%4])); cab.position.set(Math.cos(a)*8,Math.sin(a)*8,0); wheel.add(cab);}
+    add(sc,new THREE.CylinderGeometry(.3,.6,10,6),0xdddddd,-10,5,-4).rotation.z=.25; add(sc,new THREE.CylinderGeometry(.3,.6,10,6),0xdddddd,-6,5,-4).rotation.z=-.25;
+    anims.push(t=>{wheel.rotation.z=t*.25; wheel.children.forEach(c=>{if(c.geometry.type==='BoxGeometry'&&c.geometry.parameters.width>1) c.rotation.z=-t*.25;});});
+    // castle
+    box(sc,10,6,6,0xf4dcc4,10,0,-6); for(const [x,z] of [[5,-9],[15,-9],[5,-3],[15,-3]]){ add(sc,new THREE.CylinderGeometry(1.2,1.2,9,10),0xf7efe2,x,4.5,z); add(sc,new THREE.ConeGeometry(1.6,3,10),0x5a7fd0,x,10.5,z);}
+    // water slide
+    const sl=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0,9,10),new THREE.Vector3(6,6,14),new THREE.Vector3(0,3,18),new THREE.Vector3(-6,1,14)]),40,.6,8),M(0xf6c453)); sc.add(sl);
+    add(sc,new THREE.BoxGeometry(16,.15,8),new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),0,.08,16);
+    for(let i=0;i<6;i++) palm(sc,-18+i*7,22); return 40; },
+  waterpark(sc){ ground(sc,0xf3ead9,200); sea(sc,24,200); add(sc,new THREE.BoxGeometry(26,.15,14),new THREE.MeshStandardMaterial({color:0x5fd3e0,roughness:.1}),0,.08,6);
+    box(sc,4,12,4,0xf08a6c,-10,0,-8); const cols=[0xf6c453,0x1f9a8a,0xb9a7e6];
+    for(let k=0;k<3;k++){const pts=[];for(let i=0;i<=20;i++){const a=i/20*Math.PI*(2+k),r=3+k*2; pts.push(new THREE.Vector3(-10+Math.cos(a)*r,12-i*.55,-8+Math.sin(a)*r+i*.5));} sc.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.55,8),M(cols[k])));}
+    const ball=add(sc,new THREE.SphereGeometry(.5,10,8),0xffffff,0,0,0); anims.push(t=>{const k=(t*.2)%1,a=k*Math.PI*2,r=3; ball.position.set(-10+Math.cos(a)*r,12-k*11,-8+Math.sin(a)*r+k*10);});
+    for(let i=0;i<5;i++) umbrella(sc,-12+i*6,16,cols[i%3]); return 34; },
+  cable(sc){ sea(sc,-60,300); const isl=(x,z,r,h)=>add(sc,new THREE.ConeGeometry(r,h,8),0x6fb877,x,h/2,z); isl(-40,0,10,5); isl(40,0,12,7); isl(-5,-10,4,2); isl(15,12,5,3);
+    const pts=[[-38,6],[-20,14],[0,18],[20,14],[38,8]]; pts.forEach(([x,h])=>{add(sc,new THREE.CylinderGeometry(.4,.9,h,6),0xdddddd,x,h/2,0);});
+    const curve=new THREE.CatmullRomCurve3(pts.map(([x,h])=>new THREE.Vector3(x,h+.5,0))); sc.add(new THREE.Mesh(new THREE.TubeGeometry(curve,80,.08,4),M(0x333333)));
+    for(let i=0;i<6;i++){const g=box(sc,1.6,1.6,1.6,[0xf08a6c,0xf6c453,0x1f9a8a][i%3],0,0,0); anims.push(t=>{const p=curve.getPointAt(((t*.04)+i/6)%1); g.position.set(p.x,p.y-1.9,p.z);});}
+    for(let i=0;i<5;i++){const b=box(sc,1,.4,2.6,0xd8553f,-20+i*10,0,-14+i*3); anims.push(t=>b.position.y=.1+Math.sin(t*2+i)*.1);} return 55; },
+  safari(sc){ ground(sc,0xc8d98a,200); for(let i=0;i<14;i++){const x=(Math.random()-.5)*50,z=(Math.random()-.5)*40; add(sc,new THREE.CylinderGeometry(.25,.3,3,6),0x8b6a45,x,1.5,z); add(sc,new THREE.SphereGeometry(2.2,8,6),0x6fa860,x,4,z).scale.y=.45;}
+    const giraffe=(x,z)=>{const g=new THREE.Group(); g.position.set(x,0,z); sc.add(g); const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.2,1),M(0xe6b45a)); b.position.y=2.4; g.add(b); const n=new THREE.Mesh(new THREE.BoxGeometry(.4,2.6,.4),M(0xe6b45a)); n.position.set(.9,4,0); n.rotation.z=-.2; g.add(n); const h=new THREE.Mesh(new THREE.BoxGeometry(.8,.5,.5),M(0xd9a24a)); h.position.set(1.4,5.3,0); g.add(h); for(const [a,c] of [[-.8,-.35],[-.8,.35],[.8,-.35],[.8,.35]]){const l=new THREE.Mesh(new THREE.BoxGeometry(.2,1.8,.2),M(0xd9a24a)); l.position.set(a,.9,c); g.add(l);} return g;};
+    const gs=[giraffe(-6,-4),giraffe(4,-8),giraffe(10,2)]; gs.forEach((g,i)=>anims.push(t=>{g.position.x+=Math.sin(t*.5+i)*.01; g.rotation.y=Math.sin(t*.3+i)*.6;}));
+    for(let i=0;i<3;i++){const e=box(sc,2.6,1.6,1.6,0x9a9a9a,-14+i*4,0,10); } // rhinos-ish
+    const bus=box(sc,5,2,2.2,0x2f8a4f,0,0,0); anims.push(t=>{const a=t*.15; bus.position.set(Math.cos(a)*18,0,Math.sin(a)*14); bus.rotation.y=-a;});
+    return 36; },
+  canal(sc){ ground(sc,0xe8e1d3); add(sc,new THREE.BoxGeometry(60,.2,6),new THREE.MeshStandardMaterial({color:0x4fb8b0,roughness:.2}),0,.05,0); const cols=[0xf6b7a8,0xf6d68a,0xa8d8e8,0xc9e3b0,0xf4dcc4];
+    for(let s of [-1,1]) for(let i=0;i<9;i++){const h=5+(i%3)*1.6; box(sc,5,h,4,cols[(i+(s>0?2:0))%5],-22+i*5.4,0,s*6); for(let f=0;f<Math.floor(h/1.6);f++) for(let w=0;w<3;w++) add(sc,new THREE.BoxGeometry(.7,.9,.1),new THREE.MeshStandardMaterial({color:0xffe9a8,emissive:0xffc060,emissiveIntensity:.6}),-23.5+i*5.4+w*1.5,1+f*1.6,s*(6-2.05));}
+    for(let i=0;i<3;i++){const g=box(sc,1,.4,4,0x1d2b2f,0,0,0); g.rotation.y=Math.PI/2; anims.push(t=>{g.position.set(((t*2+i*20)%60)-30,.2,(i-1)*1.4);});}
+    const br=new THREE.Mesh(new THREE.TorusGeometry(4,.5,6,16,Math.PI),M(0xf3ead9)); br.rotation.y=Math.PI/2; br.position.set(8,0,0); sc.add(br);
+    V.r.setClearColor(0x2b3a5a); return 30; },
+  beach(sc,d){ const v=d.scene.v; ground(sc,0xf6ecd6); sea(sc,4,200); palm(sc,-12,-6); palm(sc,-6,-8); palm(sc,8,-7); palm(sc,14,-5,1.2);
+    for(let i=0;i<6;i++){umbrella(sc,-12+i*5,-1,[0xf08a6c,0xf6c453,0x1f9a8a][i%3]); box(sc,.9,.3,2,0xffffff,-11+i*5,0,-.5);}
+    if(v==='starfish') for(let i=0;i<14;i++){const s=add(sc,new THREE.CylinderGeometry(.7,.7,.15,5),0xf0703c,(Math.random()-.5)*20,.1,6+Math.random()*10);}
+    if(v==='jetski'||!v){ for(let i=0;i<3;i++){const j=box(sc,1,.6,2.4,[0xd8553f,0xf6c453,0x1f9a8a][i],0,0,0); anims.push(t=>{const a=t*(.5+i*.15)+i*2,r=6+i*4; j.position.set(Math.cos(a)*r,.2,18+Math.sin(a)*r*.6); j.rotation.y=-a;});}
+      const bb=new THREE.Mesh(new THREE.CapsuleGeometry(.5,3,4,8),M(0xf6d03a)); bb.rotation.z=Math.PI/2; sc.add(bb); anims.push(t=>{bb.position.set(Math.sin(t*.3)*15,.4,28);});}
+    if(v==='parasail'){ const boat=box(sc,2,.8,5,0xffffff,0,0,0); const chute=new THREE.Mesh(new THREE.SphereGeometry(3,16,8,0,Math.PI*2,0,Math.PI/2),M(0xf08a6c)); sc.add(chute);
+      anims.push(t=>{const x=Math.sin(t*.2)*18; boat.position.set(x,.2,20); chute.position.set(x-1,14+Math.sin(t)*.5,12);}); }
+    if(v==='ski'){ const boat=box(sc,2,.8,5,0xffffff,0,0,0); const sk=add(sc,new THREE.CapsuleGeometry(.3,1,4,8),0xd8553f,0,0,0); anims.push(t=>{const a=t*.4; boat.position.set(Math.cos(a)*16,.2,22+Math.sin(a)*8); boat.rotation.y=-a; sk.position.set(Math.cos(a-.5)*16,1,22+Math.sin(a-.5)*8);});}
+    if(v==='kayak') for(let i=0;i<4;i++){const k=add(sc,new THREE.CapsuleGeometry(.4,2.6,4,8),[0xf6c453,0xf08a6c,0x1f9a8a,0xb9a7e6][i],0,0,0); k.rotation.x=Math.PI/2; anims.push(t=>{k.position.set(-10+i*6+Math.sin(t*.4+i)*2,.25,12+Math.cos(t*.3+i)*3);});}
+    return 30; },
+  islands(sc,d){ sea(sc,-80,300); const night=d.scene.v==='night'; [[-20,-10,6,4],[18,-14,8,6],[5,16,5,3],[-14,18,4,2.5],[28,10,4,3]].forEach(([x,z,r,h])=>{add(sc,new THREE.CylinderGeometry(r*1.15,r*1.25,.4,10),0xf3e2bd,x,.2,z); add(sc,new THREE.ConeGeometry(r,h,8),0x6fb877,x,h/2+.3,z); palm(sc,x+r*.7,z+r*.5,.8);});
+    for(let i=0;i<12;i++) add(sc,new THREE.DodecahedronGeometry(.6,0),[0xf08a6c,0xf6c453,0xb9a7e6][i%3],(Math.random()-.5)*14,-.3,(Math.random()-.5)*10);
+    const boat=new THREE.Group(); sc.add(boat); const hull=new THREE.Mesh(new THREE.BoxGeometry(2.4,1,7),M(0x2a6fb0)); hull.position.y=.4; boat.add(hull); const cab=new THREE.Mesh(new THREE.BoxGeometry(2,1.4,3),M(0xffffff)); cab.position.y=1.6; boat.add(cab);
+    if(night){ for(let i=0;i<6;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.3,8,6),new THREE.MeshBasicMaterial({color:0xfff4b0})); l.position.set(i%2?1.4:-1.4,2.6,-2.5+i); boat.add(l);} V.r.setClearColor(0x16233a); }
+    const path=new THREE.CatmullRomCurve3([[-12,0],[0,-16],[14,-4],[16,10],[0,8],[-8,10]].map(([x,z])=>new THREE.Vector3(x,0,z)),true);
+    anims.push(t=>{const k=(t*.02)%1,p=path.getPointAt(k),p2=path.getPointAt((k+.01)%1); boat.position.set(p.x,Math.sin(t*2)*.1,p.z); boat.lookAt(p2.x,0,p2.z);});
+    return 40; },
+  temple(sc,d){ const rock=d.scene.v==='rock'; sea(sc,0,200); ground(sc,0x9fd08f,40).position.z=-14;
+    if(rock){ add(sc,new THREE.DodecahedronGeometry(7,0),0x8a8278,0,1,4).scale.y=.55; box(sc,3,3,3,0xf6d68a,0,4.5,4); add(sc,new THREE.ConeGeometry(2.6,2,4),0xd8553f,0,8.4,4,{ry:Math.PI/4}); box(sc,2,.6,6,0xd8c8a8,4,0,-4); }
+    else { for(let k=0;k<5;k++){const s=6-k; box(sc,s,1.6,s,0xf6d68a,0,k*2.2,-6); add(sc,new THREE.CylinderGeometry(s*.82,s*.82,.5,4),0xd8553f,0,k*2.2+1.9,-6,{ry:Math.PI/4});}
+      for(let i=0;i<8;i++) box(sc,8-i*.4,.4,1,0xd8c8a8,0,i*.4,4-i); add(sc,new THREE.SphereGeometry(1.2,10,8),0xffffff,8,1.2,0); }
+    palm(sc,-8,-8); palm(sc,8,-10); return 28; },
+  nature(sc,d){ ground(sc,d.scene.v==='golf'?0x8fd07a:0x5ea865,200);
+    if(d.scene.v==='golf'){ for(let i=0;i<5;i++) add(sc,new THREE.CircleGeometry(3+i%2,20),0xb6e39a,-14+i*7,.03,(i%2)*6).rotation.x=-Math.PI/2; add(sc,new THREE.CylinderGeometry(.05,.05,3,4),0xffffff,6,1.5,2); add(sc,new THREE.ConeGeometry(.5,.8,3),0xd8553f,6.3,2.8,2).rotation.z=-Math.PI/2; sea(sc,14,200);}
+    else { add(sc,new THREE.ConeGeometry(16,12,7),0x4f9a58,0,6,-14); const fall=add(sc,new THREE.PlaneGeometry(3,10),new THREE.MeshStandardMaterial({color:0xbfeff5,transparent:true,opacity:.8,emissive:0x5fb8c8,emissiveIntensity:.3}),0,6,-5); anims.push(t=>fall.material.opacity=.65+Math.sin(t*6)*.15);
+      add(sc,new THREE.CircleGeometry(4,20),new THREE.MeshStandardMaterial({color:0x5fc8d0}),0,.05,-1).rotation.x=-Math.PI/2; }
+    for(let i=0;i<40;i++){const x=(Math.random()-.5)*60,z=(Math.random()-.5)*40; if(Math.abs(x)<5&&Math.abs(z+4)<6) continue; add(sc,new THREE.ConeGeometry(1.2+Math.random(),3+Math.random()*3,6),[0x3f8a4a,0x4f9a58,0x6fb877][i%3],x,2,z);}
+    return 34; },
+  farm(sc){ ground(sc,0x9a7b55,200); for(let r=0;r<6;r++) for(let i=0;i<10;i++){const x=-18+i*4,z=-10+r*4; add(sc,new THREE.CylinderGeometry(.6,.7,3.6,8),0x3f8a4a,x,1.8,z); add(sc,new THREE.SphereGeometry(.25,6,4),0xd8553f,x+.5,2.4,z+.4);}
+    box(sc,8,3,5,0xe9d3b6,16,0,14); add(sc,new THREE.ConeGeometry(6,2.2,4),0x7a5a3c,16,4.1,14,{ry:Math.PI/4}); for(let i=0;i<3;i++) table(sc,8+i*3,18); return 30; },
+};
+function kissBridge(sc,x,z){ const mat=M(0xf3ead9); [-1,1].forEach(s=>{ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(s*22,0,z-10),new THREE.Vector3(s*12,4,z),new THREE.Vector3(s*.6,6,z+4)]); sc.add(new THREE.Mesh(new THREE.TubeGeometry(curve,40,.9,6),mat)); for(let i=0;i<5;i++){const p=curve.getPointAt(i/5); add(sc,new THREE.CylinderGeometry(.3,.3,p.y+.1,6),0xdddddd,p.x,p.y/2,p.z);} }); }
+
+function openModal(d){
+  $('#modal').classList.remove('hidden'); document.body.style.overflow='hidden'; initViewer();
+  anims=[]; hoverables=[]; V.r.setClearColor(0xd9f1ee);
+  const sc=new THREE.Scene(); sc.fog=new THREE.Fog(0xd9f1ee,120,320);
+  sc.add(new THREE.HemisphereLight(0xffffff,0xb7d9c9,1.3)); const sun=new THREE.DirectionalLight(0xfff0d8,1.8); sun.position.set(-30,50,30); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:200}); sc.add(sun);
+  const R=(SCENES[d.scene.t]||SCENES.shop)(sc,d)||30;
+  V.sc=sc; V.cam.position.set(R*.9,R*.7,R*1.1); V.ctl.target.set(0,R*.12,0); V.ctl.minDistance=R*.3; V.ctl.maxDistance=R*3; V.ctl.autoRotate=true; V.ctl.update(); V.fit();
+  $('#hoverHint').classList.toggle('hidden',!hoverables.length);
+  const cat=catOf(d.cat);
+  $('#detail').innerHTML=`<p class="text-xs font-semibold text-sea-700 inline-flex items-center gap-1.5 bg-sea-50 rounded-full px-3 py-1"><iconify-icon icon="${cat.icon}"></iconify-icon>${cat.name} · ${regionName(d.region)}</p>
+    <h3 class="mt-3 text-2xl font-bold leading-snug">${d.name}</h3><p class="text-sm text-ink/50">${d.vn}</p>
+    <p class="mt-4 text-ink/80 leading-relaxed">${d.desc}</p>
+    ${d.rooms?`<div class="mt-5 grid grid-cols-2 gap-3"><div class="rounded-2xl bg-white border border-ink/5 p-4"><p class="text-xs text-ink/50">객실 수(약)</p><p class="font-display text-3xl font-extrabold">${d.rooms}</p></div><div class="rounded-2xl bg-white border border-ink/5 p-4"><p class="text-xs text-ink/50">방 구성</p><p class="font-semibold text-sm mt-1">${d.roomTypes}</p></div></div><p class="text-xs text-ink/50 mt-2">3D의 창·빌라 하나가 객실 하나입니다(배치는 예시).</p>`:''}
+    <div class="mt-5 rounded-2xl bg-sun/20 p-4 text-sm"><b class="flex items-center gap-1.5"><iconify-icon icon="solar:lightbulb-linear"></iconify-icon>현지 팁</b><p class="mt-1 text-ink/80">${d.tip}</p></div>
+    <div class="mt-4 flex flex-wrap gap-1.5">${d.tags.map(t=>`<span class="text-xs rounded-full bg-shell px-2.5 py-1">#${t}</span>`).join('')}</div>
+    <div class="mt-4 text-sm text-ink/60">가격대 <b class="text-ink">${P(d.price)}</b> <span class="text-xs">(₫ 저렴 ~ ₫₫₫₫ 고급)</span></div>
+    <a target="_blank" rel="noopener" href="${mapUrl(d)}" class="btn mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full bg-ink text-sand px-6 py-4 font-semibold min-h-[48px]"><iconify-icon icon="solar:map-point-linear"></iconify-icon>구글 지도에서 보기</a>`;
+  cancelAnimationFrame(raf); const clk=new THREE.Clock();
+  (function loop(){const t=clk.getElapsedTime(); anims.forEach(f=>f(t)); V.ctl.update(); V.r.render(V.sc,V.cam); raf=requestAnimationFrame(loop);})();
+}
+function closeModal(){ $('#modal').classList.add('hidden'); document.body.style.overflow=''; cancelAnimationFrame(raf);
+  if(V.sc){ V.sc.traverse(o=>{o.geometry?.dispose(); if(o.material) [].concat(o.material).forEach(m=>m.dispose());}); V.sc=null; } $('#viewTip').style.opacity=0; }
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeModal);
+addEventListener('keydown',e=>{if(e.key==='Escape') closeModal();});
+</script>
+</body>
+</html>
