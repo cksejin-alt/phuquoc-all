@@ -905,7 +905,7 @@ function photoScene(sc,d){
 }
 function modesFor(d){ const m=[]; if(MAPS_KEY&&GEO[d.name]){ m.push(['sat','위성 사진']); m.push(['sv','로드뷰']); } if(PHOTOS[d.name]) m.push(['photo','사진']); m.push(['model','모형 3D']); return m; }
 function defaultMode(d){ const ms=modesFor(d).map(x=>x[0]); if(d.cat==='stay'&&ms.includes('sat')) return 'sat'; if(ms.includes('sv')) return 'sv'; if(ms.includes('photo')) return 'photo'; return 'model'; }
-const embedUrl=(mode,d,zoom)=>{ const g=GEO[d.name]; return mode==='sat' ? `https://www.google.com/maps/embed/v1/view?key=${MAPS_KEY}&center=${g[0]},${g[1]}&zoom=${zoom||(d.cat==='stay'?17:18)}&maptype=satellite` : `https://www.google.com/maps/embed/v1/streetview?key=${MAPS_KEY}&location=${g[0]},${g[1]}&radius=300&fov=90`; };
+function embedUrl(mode,d,zoom){ const g=GEO[d.name]; return mode==='sat' ? `https://www.google.com/maps/embed/v1/view?key=${MAPS_KEY}&center=${g[0]},${g[1]}&zoom=${zoom||(d.cat==='stay'?17:18)}&maptype=satellite` : `https://www.google.com/maps/embed/v1/streetview?key=${MAPS_KEY}&location=${g[0]},${g[1]}&radius=300&fov=90`; };
 function openModal(d,mode){ const ms=modesFor(d); if(!mode||!ms.some(x=>x[0]===mode)) mode=defaultMode(d); const flat=mode!=='model';
   $('#modal').classList.remove('hidden'); document.body.style.overflow='hidden'; initViewer();
   anims=[]; hoverables=[]; V.r.setClearColor(0xd9f1ee);
