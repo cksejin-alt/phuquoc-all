@@ -543,7 +543,11 @@ function renderGrid(){
      : PHOTOS[d.name]?`<button data-3d="${d.id}" data-mode="photo" class="relative -mx-5 -mt-5 mb-4 block overflow-hidden rounded-t-[1.5rem] aspect-[16/10] bg-shell group">
        <img src="${PHOTOS[d.name].s}" alt="${d.name} 사진" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
        <span class="absolute left-3 top-3 text-[11px] font-semibold rounded-full px-2.5 py-1 ${PHOTOS[d.name].x?'bg-sea-600 text-white':'bg-white/90 text-ink'}">${PHOTOS[d.name].x?'실제 사진':'참고 사진'}</span>
-       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1 inline-flex items-center gap-1"><iconify-icon icon="solar:gallery-linear"></iconify-icon>크게 보기</span></button>`:''}
+       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1 inline-flex items-center gap-1"><iconify-icon icon="solar:gallery-linear"></iconify-icon>크게 보기</span></button>`
+     : MAPS_KEY&&GEO[d.name]?`<button data-3d="${d.id}" data-mode="sv" class="relative -mx-5 -mt-5 mb-4 block overflow-hidden rounded-t-[1.5rem] aspect-[16/10] bg-shell">
+       <iframe tabindex="-1" title="${d.name} 로드뷰" loading="lazy" class="w-full h-full pointer-events-none" src="${embedUrl('sv',d)}"></iframe>
+       <span class="absolute left-3 top-3 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-sea-600 text-white">실제 로드뷰${GEO_AREA.includes(d.name)?' · 주변':''}</span>
+       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1">크게 보기</span></button>`:''}
      <div class="flex items-start gap-3">
        <span class="w-12 h-12 rounded-2xl grid place-items-center shrink-0" style="background:${catColor[d.cat]}"><iconify-icon icon="${catOf(d.cat).icon}" width="24"></iconify-icon></span>
        <div class="min-w-0"><h3 class="font-bold leading-snug">${d.name}</h3><p class="text-xs text-ink/50 truncate">${d.vn}</p></div>
@@ -614,7 +618,7 @@ function renderSunset(){
   $('#stTabs').innerHTML=subs.map(x=>`<button data-s="${x}" class="btn whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-semibold ${stSub===x?'bg-[#f7a27f] text-ink':'bg-white/10'}">${x} ${x==='전체'?D.filter(d=>d.cat==='sunset').length:D.filter(d=>d.cat==='sunset'&&d.sub===x).length}</button>`).join('');
   $('#stTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{stSub=b.dataset.s;renderSunset();});
   $('#stGrid').innerHTML=list.map(d=>`<button data-3d="${d.id}" class="card text-left rounded-2xl bg-white/5 border border-white/10 overflow-hidden flex flex-col">
-     ${PHOTOS[d.name]?`<img src="${PHOTOS[d.name].s}" alt="" loading="lazy" class="w-full aspect-[16/9] object-cover">`:''}
+     ${PHOTOS[d.name]?`<img src="${PHOTOS[d.name].s}" alt="" loading="lazy" class="w-full aspect-[16/9] object-cover">`:MAPS_KEY&&GEO[d.name]?`<iframe tabindex="-1" title="${d.name} 로드뷰" loading="lazy" class="w-full aspect-[16/9] pointer-events-none" src="${embedUrl('sv',d)}"></iframe>`:''}
      <div class="p-4"><p class="text-[11px] text-[#f7a27f] font-semibold">${d.sub} · ${P(d.price)}</p><p class="font-bold mt-0.5">${d.name}</p><p class="text-xs text-sand/60 mt-1 leading-relaxed">${d.desc.slice(0,52)}…</p></div></button>`).join('');
 }
 /* infographics */
