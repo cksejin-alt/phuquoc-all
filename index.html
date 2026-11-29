@@ -324,11 +324,12 @@ tailwind.config = { theme: { extend: {
   <div class="absolute inset-x-0 bottom-0 lg:inset-8 lg:m-auto lg:max-w-6xl lg:max-h-[760px] bg-sand lg:rounded-[2rem] rounded-t-[2rem] overflow-hidden grid grid-rows-[48%_1fr] lg:grid-rows-1 lg:grid-cols-[1.6fr_1fr] h-[92dvh] lg:h-auto">
     <div class="relative bg-sea-50 min-w-0 min-h-0 overflow-hidden">
       <div id="viewer" class="absolute inset-0"></div>
+      <div id="viewFrame" class="absolute inset-0 hidden bg-ink overflow-hidden"></div>
       <div id="viewTip" class="tip"></div>
       <div id="modeBtns" class="absolute left-4 top-4 flex gap-1 rounded-full bg-white/85 backdrop-blur p-1 text-xs font-semibold"></div>
       <div id="photoLoading" class="absolute inset-0 grid place-items-center text-white/80 text-sm hidden">실제 사진 불러오는 중</div>
       <div class="absolute left-4 bottom-4 flex flex-wrap gap-2 text-xs">
-        <span class="rounded-full bg-white/85 px-3 py-1.5">드래그 회전 · 휠/핀치 확대</span>
+        <span id="dragHint" class="rounded-full bg-white/85 px-3 py-1.5">드래그 회전 · 휠/핀치 확대</span>
         <span id="hoverHint" class="rounded-full bg-white/85 px-3 py-1.5 hidden">객실에 마우스를 올려보세요</span>
       </div>
       <button data-close class="absolute right-4 top-4 w-11 h-11 rounded-full bg-white grid place-items-center shadow" aria-label="닫기"><iconify-icon icon="solar:close-circle-linear" width="24"></iconify-icon></button>
@@ -535,10 +536,14 @@ function renderGrid(){
   $('#count').textContent = `${list.length}곳을 찾았습니다`;
   $('#grid').innerHTML = list.map(d=>`
    <article class="card rounded-[1.5rem] bg-white border border-ink/5 p-5 flex flex-col">
-     ${PHOTOS[d.name]?`<button data-3d="${d.id}" data-mode="photo" class="relative -mx-5 -mt-5 mb-4 block overflow-hidden rounded-t-[1.5rem] aspect-[16/10] bg-shell group">
+     ${d.cat==='stay'&&MAPS_KEY&&GEO[d.name]?`<button data-3d="${d.id}" data-mode="sat" class="relative -mx-5 -mt-5 mb-4 block overflow-hidden rounded-t-[1.5rem] aspect-[16/10] bg-shell">
+       <iframe tabindex="-1" title="${d.name} 위성 사진" loading="lazy" class="w-full h-full pointer-events-none" src="${embedUrl('sat',d,16)}"></iframe>
+       <span class="absolute left-3 top-3 text-[11px] font-semibold rounded-full px-2.5 py-1 bg-sea-600 text-white">실제 위성 사진</span>
+       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1">크게 보기</span></button>`
+     : PHOTOS[d.name]?`<button data-3d="${d.id}" data-mode="photo" class="relative -mx-5 -mt-5 mb-4 block overflow-hidden rounded-t-[1.5rem] aspect-[16/10] bg-shell group">
        <img src="${PHOTOS[d.name].s}" alt="${d.name} 사진" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105">
        <span class="absolute left-3 top-3 text-[11px] font-semibold rounded-full px-2.5 py-1 ${PHOTOS[d.name].x?'bg-sea-600 text-white':'bg-white/90 text-ink'}">${PHOTOS[d.name].x?'실제 사진':'참고 사진'}</span>
-       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1 inline-flex items-center gap-1"><iconify-icon icon="solar:box-linear"></iconify-icon>사진 3D</span></button>`:''}
+       <span class="absolute right-3 bottom-3 text-[11px] font-semibold rounded-full bg-ink/80 text-white px-2.5 py-1 inline-flex items-center gap-1"><iconify-icon icon="solar:gallery-linear"></iconify-icon>크게 보기</span></button>`:''}
      <div class="flex items-start gap-3">
        <span class="w-12 h-12 rounded-2xl grid place-items-center shrink-0" style="background:${catColor[d.cat]}"><iconify-icon icon="${catOf(d.cat).icon}" width="24"></iconify-icon></span>
        <div class="min-w-0"><h3 class="font-bold leading-snug">${d.name}</h3><p class="text-xs text-ink/50 truncate">${d.vn}</p></div>
@@ -557,7 +562,7 @@ function renderGrid(){
 }
 const mapUrl = d => 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.vn+' Phu Quoc');
 $('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();renderGrid();});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-3d]'); if(b){const d=D[+b.dataset['3d']]; openModal(d, b.dataset.mode||(PHOTOS[d.name]?'photo':'model'));}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-3d]'); if(b){const d=D[+b.dataset['3d']]; openModal(d, b.dataset.mode);}});
 
 
 const TOURS={
@@ -898,21 +903,27 @@ function photoScene(sc,d){
     $('#photoLoading').classList.add('hidden');
   }, undefined, ()=>{ $('#photoLoading').textContent='사진을 불러오지 못해 모형 3D로 보여드립니다'; setTimeout(()=>{ $('#photoLoading').classList.add('hidden'); $('#photoLoading').textContent='실제 사진 불러오는 중'; disposeScene(); openModal(d,'model'); },1200); });
 }
-function openModal(d,mode='model'){ if(!PHOTOS[d.name]) mode='model';
+function modesFor(d){ const m=[]; if(MAPS_KEY&&GEO[d.name]){ m.push(['sat','위성 사진']); m.push(['sv','로드뷰']); } if(PHOTOS[d.name]) m.push(['photo','사진']); m.push(['model','모형 3D']); return m; }
+function defaultMode(d){ const ms=modesFor(d).map(x=>x[0]); if(d.cat==='stay'&&ms.includes('sat')) return 'sat'; if(ms.includes('sv')) return 'sv'; if(ms.includes('photo')) return 'photo'; return 'model'; }
+const embedUrl=(mode,d,zoom)=>{ const g=GEO[d.name]; return mode==='sat' ? `https://www.google.com/maps/embed/v1/view?key=${MAPS_KEY}&center=${g[0]},${g[1]}&zoom=${zoom||(d.cat==='stay'?17:18)}&maptype=satellite` : `https://www.google.com/maps/embed/v1/streetview?key=${MAPS_KEY}&location=${g[0]},${g[1]}&radius=300&fov=90`; };
+function openModal(d,mode){ const ms=modesFor(d); if(!mode||!ms.some(x=>x[0]===mode)) mode=defaultMode(d); const flat=mode!=='model';
   $('#modal').classList.remove('hidden'); document.body.style.overflow='hidden'; initViewer();
   anims=[]; hoverables=[]; V.r.setClearColor(0xd9f1ee);
   const sc=new THREE.Scene(); sc.fog=new THREE.Fog(0xd9f1ee,120,320);
   sc.add(new THREE.HemisphereLight(0xffffff,0xb7d9c9,1.3)); const sun=new THREE.DirectionalLight(0xfff0d8,1.8); sun.position.set(-30,50,30); sun.castShadow=true; sun.shadow.mapSize.set(1024,1024); Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,far:200}); sc.add(sun);
   V.ctl.minAzimuthAngle=-Infinity; V.ctl.maxAzimuthAngle=Infinity; V.ctl.minPolarAngle=0; V.ctl.maxPolarAngle=1.45; V.ctl.enablePan=true;
-  if(mode==='photo'){ photoScene(sc,d); }
-  else { const R=(SCENES[d.scene.t]||SCENES.shop)(sc,d)||30;
+  const frame=$('#viewFrame'); frame.classList.toggle('hidden',!flat); V.r.domElement.style.visibility=flat?'hidden':'visible'; $('#dragHint').classList.toggle('hidden',flat);
+  if(flat){ frame.innerHTML = mode==='photo'
+      ? `<div class="absolute inset-0 scale-110" style="background:url('${PHOTOS[d.name].u}') center/cover;filter:blur(24px) brightness(.55)"></div><img src="${PHOTOS[d.name].u}" alt="${d.name} 사진" class="relative w-full h-full object-contain">`
+      : `<iframe title="${d.name} ${mode==='sat'?'위성 사진':'로드뷰'}" class="w-full h-full" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="${embedUrl(mode,d)}"></iframe>`; }
+  else { frame.innerHTML=''; const R=(SCENES[d.scene.t]||SCENES.shop)(sc,d)||30;
     V.cam.position.set(R*.9,R*.7,R*1.1); V.ctl.target.set(0,R*.12,0); V.ctl.minDistance=R*.3; V.ctl.maxDistance=R*3; V.ctl.autoRotate=true; }
   V.sc=sc; V.ctl.update(); V.fit();
-  $('#modeBtns').innerHTML = PHOTOS[d.name] ? [['photo','실제 사진 3D'],['model','모형 3D']].map(([k,n])=>`<button data-m="${k}" class="rounded-full px-3 py-1.5 ${mode===k?'bg-ink text-sand':''}">${n}</button>`).join('') : '<span class="px-3 py-1.5">모형 3D (공개 사진 없음)</span>';
+  $('#modeBtns').innerHTML = ms.map(([k,n])=>`<button data-m="${k}" class="rounded-full px-3 py-1.5 whitespace-nowrap ${mode===k?'bg-ink text-sand':''}">${n}</button>`).join('');
   $('#modeBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{ disposeScene(); openModal(d,b.dataset.m); });
   $('#hoverHint').classList.toggle('hidden',!hoverables.length);
   const cat=catOf(d.cat);
-  $('#detail').innerHTML=`${MAPS_KEY&&GEO[d.name]?`<div class="-mx-2 mb-4 rounded-2xl overflow-hidden border border-ink/10 aspect-[4/3] bg-shell"><iframe title="${d.name} 로드뷰" class="w-full h-full" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps/embed/v1/streetview?key=${MAPS_KEY}&location=${GEO[d.name][0]},${GEO[d.name][1]}&radius=300&fov=90"></iframe></div><p class="text-[11px] text-ink/50 mt-1">구글 로드뷰${GEO_AREA.includes(d.name)?' · 주변 지역 위치':''} · 끌어서 둘러보기</p>`:''}
+  $('#detail').innerHTML=`${(mode==='sat'||mode==='sv')?`<p class="mb-3 text-[11px] text-ink/50">${mode==='sat'?'구글 위성 사진 (실제 모습) · 확대·이동 가능':'구글 로드뷰 · 끌어서 둘러보기'}${GEO_AREA.includes(d.name)?' · 주변 지역 위치':''}</p>`:''}
 <p class="text-xs font-semibold text-sea-700 inline-flex items-center gap-1.5 bg-sea-50 rounded-full px-3 py-1"><iconify-icon icon="${cat.icon}"></iconify-icon>${cat.name} · ${regionName(d.region)}</p>
     <h3 class="mt-3 text-2xl font-bold leading-snug">${d.name}</h3><p class="text-sm text-ink/50">${d.vn}</p>
     ${PHOTOS[d.name]?`<p class="mt-3 text-xs rounded-xl px-3 py-2 ${PHOTOS[d.name].x?'bg-sea-50 text-sea-700':'bg-coral/15 text-ink/70'}">${PHOTOS[d.name].x?'이 장소의 실제 사진입니다.':`참고 사진: ${PHOTOS[d.name].n}. 이 장소 자체의 사진은 아닙니다.`}<br><a class="underline" target="_blank" rel="noopener" href="${PHOTOS[d.name].p}">사진: ${credit(PHOTOS[d.name])} · ${PHOTOS[d.name].p.includes('flickr')?'Flickr':'Wikimedia Commons'}</a></p>`:''}
